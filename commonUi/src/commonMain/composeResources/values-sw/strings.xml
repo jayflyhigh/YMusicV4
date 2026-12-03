@@ -262,7 +262,7 @@
     <string name="settings_show_fps_hint">Onyesha fremu kwa sekunde juu ya video ya Inayocheza Sasa. Upimaji hukoma unaposimamisha au ukiondoka kwenye skrini hiyo.</string>
     <string name="settings_licenses">Leseni za programu huria</string>
     <string name="settings_terms">Masharti na faragha</string>
-    <string name="settings_licenses_intro">YMusic ni programu huria chini ya GNU GPL v3.0. Inajumuisha vipengele hivi:</string>
+    <string name="settings_licenses_intro">PodcastPipe ni programu huria chini ya GNU GPL v3.0. Inajumuisha vipengele hivi:</string>
 
     <!-- Feedback -->
     <string name="feedback_intro">Tuambie kilichoharibika au unachotaka kuona, kwenye GitHub au kwa barua pepe. Jumuisha maelezo yako yasiyo na jina hapa chini ili tupate kumbukumbu zako na tukujibu.</string>
@@ -278,7 +278,7 @@
     <string name="feedback_github_hint">Hadharani. Bora kwa hitilafu na mawazo — wengine wanaweza kufuatilia na kuongeza.</string>
     <string name="feedback_email_title">Tuma barua pepe kwa %1$s</string>
     <string name="feedback_email_hint">Faragha. Bora kwa maswali ya akaunti au ya binafsi.</string>
-    <string name="feedback_email_subject">Maoni kuhusu YMusic</string>
+    <string name="feedback_email_subject">Maoni kuhusu PodcastPipe</string>
     <string name="feedback_prefilled_note">Zote mbili hufunguka maelezo yakiwa tayari yamejazwa. Yakikosekana, yabandike — bila hayo hatuwezi kusaidia.</string>
     <string name="feedback_reports_off_title">Ripoti zisizojulikana zimezimwa</string>
     <string name="feedback_reports_off_message">Ili kuchunguza tatizo lako tunahitaji kumbukumbu za programu hii. Gusa Endelea na YMusic itawasha tena ripoti zisizojulikana na kutuma kumbukumbu.</string>
@@ -339,7 +339,7 @@
 
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">Ingia ukitumia YouTube</string>
-    <string name="signin_preface_subtitle">na upate vipengele vyote vya YouTube ndani ya YMusic</string>
+    <string name="signin_preface_subtitle">na upate vipengele vyote vya YouTube ndani ya PodcastPipe</string>
     <string name="signin_enables">Kuingia katika akaunti huwezesha:</string>
     <string name="signin_feature_home">Mipasho ya mwanzo ya YouTube iliyowekwa mapendeleo yako</string>
     <string name="signin_feature_subscriptions">Mipasho ya usajili</string>
@@ -697,4 +697,33 @@
     <string name="downloads_cancel_selected_message">Kilichopakuliwa hadi sasa kitafutwa.</string>
     <string name="downloads_cancel_selected_keep">Usighairi</string>
     <string name="data_dir_unusable">YMusic haiwezi kufungua folda yake ya data, %1$s. Hakikisha ni folda unayoweza kuandika ndani yake, kisha ufungue YMusic tena. (%2$s)</string>
+    <string name="section_podcasts">Podcasts</string>
+    <string name="section_episodes">Episodes</string>
+    <string name="section_profile">Profile</string>
+    <string name="podcast_video">Video</string>
+    <string name="podcast_forward_seconds">Forward %1$d seconds</string>
+    <string name="podcast_rewind_seconds">Rewind %1$d seconds</string>
+    <string name="podcast_starred">Starred</string>
+    <string name="podcast_listen_later">Listen Later</string>
+    <string name="podcast_finished">Finished</string>
+    <string name="podcast_unplayed">Unplayed</string>
+    <string name="podcast_in_progress">In Progress</string>
+    <string name="podcast_listening_stats">Listening statistics</string>
+    <string name="podcast_listening_minutes">Listening time in minutes: %1$d</string>
+    <string name="podcast_marked_finished">Episodes marked finished: %1$d</string>
+    <string name="podcast_grid">Grid</string>
+    <string name="podcast_list">List</string>
+    <string name="podcast_pin">Pinned</string>
+    <string name="podcast_search_followed">Search followed podcasts</string>
+    <string name="podcast_account">YouTube account</string>
+    <string name="podcast_listening_history">Listening history</string>
+    <string name="podcast_chapters">Chapters</string>
+    <string name="podcast_previous_chapter">Previous chapter</string>
+    <string name="podcast_next_chapter">Next chapter</string>
+    <string name="podcast_channel_shuffle">Shuffle channel</string>
+    <string name="podcast_channel_years">Shuffle by year</string>
+    <string name="podcast_channel_loading">Looking up upload years…</string>
+    <string name="podcast_channel_empty">No channel videos available to shuffle</string>
+    <string name="podcast_channel_years_missing">No upload years are available</string>
+    <string name="podcast_archived">Zilizohifadhiwa</string>
 </resources>

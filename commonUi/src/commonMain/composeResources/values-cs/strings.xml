@@ -272,7 +272,7 @@
     <string name="settings_show_fps_hint">Zobrazí počet snímků za sekundu přes video v Právě hraje. Měření se zastaví při pozastavení nebo opuštění obrazovky.</string>
     <string name="settings_licenses">Licence open source</string>
     <string name="settings_terms">Podmínky a soukromí</string>
-    <string name="settings_licenses_intro">YMusic je open source pod licencí GNU GPL v3.0. Obsahuje tyto komponenty:</string>
+    <string name="settings_licenses_intro">PodcastPipe je open source pod licencí GNU GPL v3.0. Obsahuje tyto komponenty:</string>
 
     <!-- Feedback -->
     <string name="feedback_intro">Napište nám, co se pokazilo nebo co byste rádi viděli, na GitHubu nebo e-mailem. Přiložte své anonymní údaje níže, abychom našli vaše logy a mohli odpovědět.</string>
@@ -288,7 +288,7 @@
     <string name="feedback_github_hint">Veřejné. Nejlepší pro chyby a nápady — ostatní je mohou sledovat a doplňovat.</string>
     <string name="feedback_email_title">Napsat na %1$s</string>
     <string name="feedback_email_hint">Soukromé. Nejlepší pro dotazy k účtu nebo osobní dotazy.</string>
-    <string name="feedback_email_subject">Zpětná vazba k YMusic</string>
+    <string name="feedback_email_subject">Zpětná vazba k PodcastPipe</string>
     <string name="feedback_prefilled_note">Obě možnosti se otevřou s již vyplněnými údaji. Pokud chybí, vložte je — bez nich nemůžeme pomoci.</string>
     <string name="feedback_reports_off_title">Anonymní hlášení jsou vypnutá</string>
     <string name="feedback_reports_off_message">Abychom mohli váš problém prošetřit, potřebujeme logy této aplikace. Klepněte na Pokračovat a YMusic anonymní hlášení znovu zapne a logy odešle.</string>
@@ -349,7 +349,7 @@
 
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">Přihlásit se přes YouTube</string>
-    <string name="signin_preface_subtitle">a získat všechny funkce YouTube v YMusic</string>
+    <string name="signin_preface_subtitle">a získat všechny funkce YouTube v PodcastPipe</string>
     <string name="signin_enables">Přihlášení umožňuje:</string>
     <string name="signin_feature_home">Přizpůsobený domovský feed YouTube</string>
     <string name="signin_feature_subscriptions">Feed odběrů</string>
@@ -723,4 +723,33 @@
     <string name="downloads_cancel_selected_message">Dosud stažená data budou smazána.</string>
     <string name="downloads_cancel_selected_keep">Ponechat</string>
     <string name="data_dir_unusable">YMusic nemůže otevřít svou složku s daty, %1$s. Ujistěte se, že je to složka, do které můžete zapisovat, a pak YMusic otevřete znovu. (%2$s)</string>
+    <string name="section_podcasts">Podcasts</string>
+    <string name="section_episodes">Episodes</string>
+    <string name="section_profile">Profile</string>
+    <string name="podcast_video">Video</string>
+    <string name="podcast_forward_seconds">Forward %1$d seconds</string>
+    <string name="podcast_rewind_seconds">Rewind %1$d seconds</string>
+    <string name="podcast_starred">Starred</string>
+    <string name="podcast_listen_later">Listen Later</string>
+    <string name="podcast_finished">Finished</string>
+    <string name="podcast_unplayed">Unplayed</string>
+    <string name="podcast_in_progress">In Progress</string>
+    <string name="podcast_listening_stats">Listening statistics</string>
+    <string name="podcast_listening_minutes">Listening time in minutes: %1$d</string>
+    <string name="podcast_marked_finished">Episodes marked finished: %1$d</string>
+    <string name="podcast_grid">Grid</string>
+    <string name="podcast_list">List</string>
+    <string name="podcast_pin">Pinned</string>
+    <string name="podcast_search_followed">Search followed podcasts</string>
+    <string name="podcast_account">YouTube account</string>
+    <string name="podcast_listening_history">Listening history</string>
+    <string name="podcast_chapters">Chapters</string>
+    <string name="podcast_previous_chapter">Previous chapter</string>
+    <string name="podcast_next_chapter">Next chapter</string>
+    <string name="podcast_channel_shuffle">Shuffle channel</string>
+    <string name="podcast_channel_years">Shuffle by year</string>
+    <string name="podcast_channel_loading">Looking up upload years…</string>
+    <string name="podcast_channel_empty">No channel videos available to shuffle</string>
+    <string name="podcast_channel_years_missing">No upload years are available</string>
+    <string name="podcast_archived">Archivované</string>
 </resources>

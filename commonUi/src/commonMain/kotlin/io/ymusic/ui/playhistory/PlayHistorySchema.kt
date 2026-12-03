@@ -11,7 +11,7 @@ import app.cash.sqldelight.db.SqlSchema
  * ([PlayAgainStore]).
  */
 object PlayHistorySchema : SqlSchema<QueryResult.Value<Unit>> {
-    override val version: Long get() = 5
+    override val version: Long get() = 6
 
     override fun create(driver: SqlDriver): QueryResult.Value<Unit> {
         driver.exec(
@@ -30,6 +30,7 @@ object PlayHistorySchema : SqlSchema<QueryResult.Value<Unit>> {
         createPlayAgain(driver)
         addPlayAgainStrip(driver)
         addPlayAgainSource(driver)
+        createEpisodeProgress(driver)
         return QueryResult.Unit
     }
 
@@ -80,7 +81,22 @@ object PlayHistorySchema : SqlSchema<QueryResult.Value<Unit>> {
         if (oldVersion < 5) {
             addPlayAgainSource(driver)
         }
+        if (oldVersion < 6 && newVersion >= 6) {
+            createEpisodeProgress(driver)
+        }
         return QueryResult.Unit
+    }
+
+    private fun createEpisodeProgress(driver: SqlDriver) {
+        driver.exec(
+            """
+            CREATE TABLE episode_progress (
+                video_id TEXT PRIMARY KEY NOT NULL,
+                position_ms INTEGER NOT NULL,
+                duration_ms INTEGER NOT NULL
+            )
+            """.trimIndent(),
+        )
     }
 
     private fun createYtHistory(driver: SqlDriver) {

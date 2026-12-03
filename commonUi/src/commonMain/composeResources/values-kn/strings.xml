@@ -262,7 +262,7 @@
     <string name="settings_show_fps_hint">Now Playing ವೀಡಿಯೊದ ಮೇಲೆ ಪ್ರತಿ ಸೆಕೆಂಡಿನ ಚಿತ್ರಗಳನ್ನು ತೋರಿಸಿ. ವಿರಾಮಗೊಳಿಸಿದಾಗ ಅಥವಾ ಆ ಪರದೆಯಿಂದ ಹೊರಹೋದಾಗ ಮಾಪನ ನಿಲ್ಲುತ್ತದೆ.</string>
     <string name="settings_licenses">ಓಪನ್ ಸೋರ್ಸ್ ಪರವಾನಗಿಗಳು</string>
     <string name="settings_terms">ನಿಯಮಗಳು ಮತ್ತು ಗೌಪ್ಯತೆ</string>
-    <string name="settings_licenses_intro">YMusic GNU GPL v3.0 ಅಡಿಯಲ್ಲಿ ಓಪನ್ ಸೋರ್ಸ್ ಆಗಿದೆ. ಇದು ಈ ಘಟಕಗಳನ್ನು ಒಳಗೊಂಡಿದೆ:</string>
+    <string name="settings_licenses_intro">PodcastPipe GNU GPL v3.0 ಅಡಿಯಲ್ಲಿ ಓಪನ್ ಸೋರ್ಸ್ ಆಗಿದೆ. ಇದು ಈ ಘಟಕಗಳನ್ನು ಒಳಗೊಂಡಿದೆ:</string>
 
     <!-- Feedback -->
     <string name="feedback_intro">ಏನು ತಪ್ಪಾಯಿತು ಅಥವಾ ನೀವು ಏನನ್ನು ನೋಡಲು ಬಯಸುತ್ತೀರಿ ಎಂಬುದನ್ನು GitHub ನಲ್ಲಿ ಅಥವಾ ಇಮೇಲ್ ಮೂಲಕ ತಿಳಿಸಿ. ನಿಮ್ಮ ಲಾಗ್‌ಗಳನ್ನು ಹುಡುಕಿ ಉತ್ತರಿಸಲು ಕೆಳಗಿನ ನಿಮ್ಮ ಅನಾಮಧೇಯ ಮಾಹಿತಿಯನ್ನು ಸೇರಿಸಿ.</string>
@@ -278,7 +278,7 @@
     <string name="feedback_github_hint">ಸಾರ್ವಜನಿಕ. ದೋಷಗಳು ಮತ್ತು ಐಡಿಯಾಗಳಿಗೆ ಉತ್ತಮ — ಇತರರು ಅನುಸರಿಸಬಹುದು ಮತ್ತು ಸೇರಿಸಬಹುದು.</string>
     <string name="feedback_email_title">%1$s ಗೆ ಇಮೇಲ್ ಮಾಡಿ</string>
     <string name="feedback_email_hint">ಖಾಸಗಿ. ಖಾತೆ ಅಥವಾ ವೈಯಕ್ತಿಕ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತಮ.</string>
-    <string name="feedback_email_subject">YMusic ಪ್ರತಿಕ್ರಿಯೆ</string>
+    <string name="feedback_email_subject">PodcastPipe ಪ್ರತಿಕ್ರಿಯೆ</string>
     <string name="feedback_prefilled_note">ಎರಡೂ ಮಾಹಿತಿಯನ್ನು ಈಗಾಗಲೇ ತುಂಬಿದ ಸ್ಥಿತಿಯಲ್ಲಿ ತೆರೆಯುತ್ತವೆ. ಅದು ಇಲ್ಲದಿದ್ದರೆ, ಅಂಟಿಸಿ — ಅದಿಲ್ಲದೆ ನಾವು ಸಹಾಯ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
     <string name="feedback_reports_off_title">ಅನಾಮಧೇಯ ವರದಿಗಳು ಆಫ್ ಆಗಿವೆ</string>
     <string name="feedback_reports_off_message">ನಿಮ್ಮ ಸಮಸ್ಯೆಯನ್ನು ಪರಿಶೀಲಿಸಲು ನಮಗೆ ಈ ಆ್ಯಪ್‌ನ ಲಾಗ್‌ಗಳು ಬೇಕು. ಮುಂದುವರಿಸಿ ಟ್ಯಾಪ್ ಮಾಡಿ, YMusic ಅನಾಮಧೇಯ ವರದಿಗಳನ್ನು ಮತ್ತೆ ಆನ್ ಮಾಡಿ ಲಾಗ್‌ಗಳನ್ನು ಕಳುಹಿಸುತ್ತದೆ.</string>
@@ -339,7 +339,7 @@
 
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">YouTube ನೊಂದಿಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ</string>
-    <string name="signin_preface_subtitle">ಮತ್ತು YMusic ಒಳಗೇ YouTube ನ ಎಲ್ಲಾ ವೈಶಿಷ್ಟ್ಯಗಳನ್ನು ಪಡೆಯಿರಿ</string>
+    <string name="signin_preface_subtitle">ಮತ್ತು PodcastPipe ಒಳಗೇ YouTube ನ ಎಲ್ಲಾ ವೈಶಿಷ್ಟ್ಯಗಳನ್ನು ಪಡೆಯಿರಿ</string>
     <string name="signin_enables">ಸೈನ್ ಇನ್ ಮಾಡುವುದರಿಂದ ಇವುಗಳು ಸಕ್ರಿಯಗೊಳ್ಳುತ್ತವೆ:</string>
     <string name="signin_feature_home">ವೈಯಕ್ತೀಕರಿಸಿದ YouTube ಮುಖಪುಟ ಫೀಡ್</string>
     <string name="signin_feature_subscriptions">ಸಬ್‌ಸ್ಕ್ರಿಪ್ಶನ್ ಫೀಡ್</string>
@@ -697,4 +697,33 @@
     <string name="downloads_cancel_selected_message">ಇಲ್ಲಿಯವರೆಗೆ ಡೌನ್‌ಲೋಡ್ ಆಗಿರುವುದನ್ನು ಅಳಿಸಲಾಗುತ್ತದೆ.</string>
     <string name="downloads_cancel_selected_keep">ಇರಿಸಿ</string>
     <string name="data_dir_unusable">YMusic ತನ್ನ ಡೇಟಾ ಫೋಲ್ಡರ್ %1$s ಅನ್ನು ತೆರೆಯಲು ಸಾಧ್ಯವಿಲ್ಲ. ಅದು ನೀವು ಬರೆಯಬಹುದಾದ ಫೋಲ್ಡರ್ ಎಂದು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ, ನಂತರ YMusic ಅನ್ನು ಮತ್ತೆ ತೆರೆಯಿರಿ. (%2$s)</string>
+    <string name="section_podcasts">Podcasts</string>
+    <string name="section_episodes">Episodes</string>
+    <string name="section_profile">Profile</string>
+    <string name="podcast_video">Video</string>
+    <string name="podcast_forward_seconds">Forward %1$d seconds</string>
+    <string name="podcast_rewind_seconds">Rewind %1$d seconds</string>
+    <string name="podcast_starred">Starred</string>
+    <string name="podcast_listen_later">Listen Later</string>
+    <string name="podcast_finished">Finished</string>
+    <string name="podcast_unplayed">Unplayed</string>
+    <string name="podcast_in_progress">In Progress</string>
+    <string name="podcast_listening_stats">Listening statistics</string>
+    <string name="podcast_listening_minutes">Listening time in minutes: %1$d</string>
+    <string name="podcast_marked_finished">Episodes marked finished: %1$d</string>
+    <string name="podcast_grid">Grid</string>
+    <string name="podcast_list">List</string>
+    <string name="podcast_pin">Pinned</string>
+    <string name="podcast_search_followed">Search followed podcasts</string>
+    <string name="podcast_account">YouTube account</string>
+    <string name="podcast_listening_history">Listening history</string>
+    <string name="podcast_chapters">Chapters</string>
+    <string name="podcast_previous_chapter">Previous chapter</string>
+    <string name="podcast_next_chapter">Next chapter</string>
+    <string name="podcast_channel_shuffle">Shuffle channel</string>
+    <string name="podcast_channel_years">Shuffle by year</string>
+    <string name="podcast_channel_loading">Looking up upload years…</string>
+    <string name="podcast_channel_empty">No channel videos available to shuffle</string>
+    <string name="podcast_channel_years_missing">No upload years are available</string>
+    <string name="podcast_archived">ಆರ್ಕೈವ್ ಮಾಡಲಾಗಿದೆ</string>
 </resources>

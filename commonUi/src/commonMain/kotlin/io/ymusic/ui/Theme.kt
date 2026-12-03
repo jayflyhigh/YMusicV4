@@ -70,7 +70,7 @@ data class DesignPalette(
 }
 
 /** The accent when the user has not picked one. */
-val DefaultAccent = Color(0xFFB54436)
+val DefaultAccent = Color(0xFF8250A5)
 
 val LightDesignColors = DesignPalette(
     isDark = false,
@@ -79,7 +79,7 @@ val LightDesignColors = DesignPalette(
     Ink = Color(0xFF333333),
     InkMuted = Color(0xFF555555),
     InkSoft = Color(0xFF666666),
-    InkSecondary = Color(0xFF8A8A8A),
+    InkSecondary = Color(0xFF665B66),
     InkFaint = Color(0xFF9A9A9A),
     IconDots = Color(0xFF999999),
     OnInk = Color.White,
@@ -94,9 +94,9 @@ val LightDesignColors = DesignPalette(
     OutlineSoft = Color(0xFFD8D8D8),
     Divider = Color(0xFFE6E6E6),
     DividerMini = Color(0xFFE2E2E2),
-    Surface = Color(0xFFFFF8F5),
-    SurfaceDim = Color(0xFFF7EDE9),
-    SurfaceElevated = Color(0xFFFFF0EB),
+    Surface = Color(0xFFFFF7F9),
+    SurfaceDim = Color(0xFFF7EAF3),
+    SurfaceElevated = Color(0xFFFFEEF0),
     SettingsCard = Color(0xFFF2F2F2),
     FieldPill = Color(0xFFF1F1F1),
     BrandGreen = Color(0xFF1DB954),
@@ -158,7 +158,7 @@ fun accentColorOf(hex: String): Color {
     return darkenedAccent(Color(0xFF000000 or rgb))
 }
 
-/** The lightest an accent may be: white text on it (Sign in, Send) stays readable. The default sits right at it. */
+/** The lightest an accent may be: white text on it (Sign in, Send) stays readable. The default is below that limit. */
 const val MaxAccentLuminance = 0.3f
 
 /** [color] darkened (same hue and saturation) until its luminance is at most [MaxAccentLuminance]. */

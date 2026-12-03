@@ -298,7 +298,7 @@
     <string name="playback_unavailable">هذا الفيديو غير متاح</string>
     <string name="playback_retry_later">يتعذّر تشغيل هذا الفيديو الآن. حاول مرة أخرى لاحقًا</string>
     <string name="playback_file_missing">لم يعد هذا الملف موجودًا على جهازك</string>
-    <string name="playback_folder_access_lost">فقد YMusic إذن الوصول إلى مجلد هذا الملف. أضف المجلد مرة أخرى لتشغيله</string>
+    <string name="playback_folder_access_lost">فقد PodcastPipe إذن الوصول إلى مجلد هذا الملف. أضف المجلد مرة أخرى لتشغيله</string>
     <string name="playback_add_folder_again">إضافة مجلد</string>
     <string name="playback_video_unsupported">لا يستطيع جهازك تشغيل تنسيق الفيديو هذا. اختر جودة أخرى.</string>
     <string name="playback_botguard_failed">فشل تجاوز Botguard</string>
@@ -326,7 +326,7 @@
     <string name="settings_versions_app">التطبيق v%1$s/%2$s</string>
     <string name="settings_versions_engine">EngineJs %1$s</string>
     <string name="settings_versions_player">PlayerJs %1$s</string>
-    <string name="settings_licenses_intro">‏YMusic مفتوح المصدر بموجب رخصة GNU GPL v3.0، ويتضمن المكوّنات التالية:</string>
+    <string name="settings_licenses_intro">‏PodcastPipe مفتوح المصدر بموجب رخصة GNU GPL v3.0، ويتضمن المكوّنات التالية:</string>
     <string name="feedback_intro">أخبرنا بما حدث من خطأ أو بما تودّ رؤيته، عبر GitHub أو البريد الإلكتروني. أرفق معلوماتك المجهولة أدناه حتى نجد سجلاتك ونرد عليك.</string>
     <string name="feedback_info_title">معلومات مجهولة الهوية</string>
     <string name="feedback_copy">نسخ</string>
@@ -340,7 +340,7 @@
     <string name="feedback_github_hint">عام. الأفضل للأخطاء والأفكار — يمكن للآخرين متابعتها والإضافة إليها.</string>
     <string name="feedback_email_title">مراسلة %1$s</string>
     <string name="feedback_email_hint">خاص. الأفضل لأسئلة الحساب أو الأسئلة الشخصية.</string>
-    <string name="feedback_email_subject">ملاحظات YMusic</string>
+    <string name="feedback_email_subject">ملاحظات PodcastPipe</string>
     <string name="feedback_prefilled_note">كلاهما يُفتح والمعلومات مُعبّأة مسبقًا. إن لم تكن موجودة، الصقها — لا يمكننا المساعدة بدونها.</string>
     <string name="feedback_reports_off_title">التقارير المجهولة الهوية متوقفة</string>
     <string name="feedback_reports_off_message">لفحص مشكلتك نحتاج إلى سجلات هذا التطبيق. انقر على متابعة وسيعيد YMusic تشغيل التقارير المجهولة الهوية ويرسل السجلات.</string>
@@ -395,7 +395,7 @@
     <string name="cd_drag_to_reorder">اسحب لإعادة الترتيب</string>
     <string name="cd_send">إرسال</string>
     <string name="cd_vote">تصويت</string>
-    <string name="cd_open_app">فتح YMusic</string>
+    <string name="cd_open_app">فتح PodcastPipe</string>
     <string name="cd_stop_dismiss">إيقاف وإغلاق</string>
     <string name="mini_player_nothing_playing">لا شيء قيد التشغيل</string>
     <string name="folder_picker_title">اختر مجلد موسيقى</string>
@@ -430,7 +430,7 @@
     <string name="settings_system_audio_fx">استخدام مؤثرات الصوت في النظام</string>
     <string name="settings_system_audio_fx_hint">اسمح لتطبيقات المعادل على جهازك بتشكيل الصوت. يوقف المعادل المدمج في التطبيق.</string>
     <string name="signin_preface_title">سجّل الدخول باستخدام YouTube</string>
-    <string name="signin_preface_subtitle">واحصل على جميع ميزات YouTube داخل YMusic</string>
+    <string name="signin_preface_subtitle">واحصل على جميع ميزات YouTube داخل PodcastPipe</string>
     <string name="signin_enables">يتيح لك تسجيل الدخول:</string>
     <string name="signin_feature_home">صفحة رئيسية مخصّصة لك على YouTube</string>
     <string name="signin_feature_subscriptions">موجز الاشتراكات</string>
@@ -717,7 +717,7 @@
     <string name="cookie_unlock_sign_out_hint">يزيل تسجيل الدخول المحفوظ هذا.</string>
     <string name="cookie_unlock_sign_out_title">تسجيل الخروج؟</string>
     <string name="cookie_unlock_sign_out_body">سيؤدي هذا إلى إزالة تسجيل الدخول المحفوظ من هذا الحاسوب. لتسجيل الدخول مجددًا، امسح رمز QR باستخدام تطبيق YMusic.</string>
-    <string name="link_unsupported">لا يمكن لـ YMusic فتح هذا الرابط</string>
+    <string name="link_unsupported">لا يمكن لـ PodcastPipe فتح هذا الرابط</string>
     <string name="link_open_failed">تعذّر فتح: %1$s</string>
     <string name="link_queued_next">سيتم تشغيله تاليًا</string>
     <string name="link_queued_last">تمت الإضافة إلى نهاية قائمة الانتظار</string>
@@ -881,4 +881,33 @@
     <string name="downloads_cancel_selected_message">سيُحذف ما تم تنزيله حتى الآن.</string>
     <string name="downloads_cancel_selected_keep">إبقاء</string>
     <string name="data_dir_unusable">لا يمكن لـ YMusic فتح مجلد البيانات الخاص به، %1$s. تأكد من أنه مجلد يمكنك الكتابة فيه، ثم افتح YMusic مرة أخرى. (%2$s)</string>
+    <string name="section_podcasts">Podcasts</string>
+    <string name="section_episodes">Episodes</string>
+    <string name="section_profile">Profile</string>
+    <string name="podcast_video">Video</string>
+    <string name="podcast_forward_seconds">Forward %1$d seconds</string>
+    <string name="podcast_rewind_seconds">Rewind %1$d seconds</string>
+    <string name="podcast_starred">Starred</string>
+    <string name="podcast_listen_later">Listen Later</string>
+    <string name="podcast_finished">Finished</string>
+    <string name="podcast_unplayed">Unplayed</string>
+    <string name="podcast_in_progress">In Progress</string>
+    <string name="podcast_listening_stats">Listening statistics</string>
+    <string name="podcast_listening_minutes">Listening time in minutes: %1$d</string>
+    <string name="podcast_marked_finished">Episodes marked finished: %1$d</string>
+    <string name="podcast_grid">Grid</string>
+    <string name="podcast_list">List</string>
+    <string name="podcast_pin">Pinned</string>
+    <string name="podcast_search_followed">Search followed podcasts</string>
+    <string name="podcast_account">YouTube account</string>
+    <string name="podcast_listening_history">Listening history</string>
+    <string name="podcast_chapters">Chapters</string>
+    <string name="podcast_previous_chapter">Previous chapter</string>
+    <string name="podcast_next_chapter">Next chapter</string>
+    <string name="podcast_channel_shuffle">Shuffle channel</string>
+    <string name="podcast_channel_years">Shuffle by year</string>
+    <string name="podcast_channel_loading">Looking up upload years…</string>
+    <string name="podcast_channel_empty">No channel videos available to shuffle</string>
+    <string name="podcast_channel_years_missing">No upload years are available</string>
+    <string name="podcast_archived">مؤرشف</string>
 </resources>

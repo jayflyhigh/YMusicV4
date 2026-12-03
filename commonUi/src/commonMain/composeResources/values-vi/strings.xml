@@ -273,7 +273,7 @@
     <string name="playback_unavailable">Video này không khả dụng</string>
     <string name="playback_retry_later">Hiện không thể phát video này. Hãy thử lại sau</string>
     <string name="playback_file_missing">Tệp này không còn trên thiết bị của bạn</string>
-    <string name="playback_folder_access_lost">YMusic đã mất quyền truy cập thư mục chứa tệp này. Hãy thêm lại thư mục để phát</string>
+    <string name="playback_folder_access_lost">PodcastPipe đã mất quyền truy cập thư mục chứa tệp này. Hãy thêm lại thư mục để phát</string>
     <string name="playback_add_folder_again">Thêm thư mục</string>
     <string name="playback_video_unsupported">Thiết bị của bạn không phát được định dạng video này. Hãy chọn chất lượng khác.</string>
     <string name="playback_botguard_failed">Vượt Botguard thất bại</string>
@@ -301,7 +301,7 @@
     <string name="settings_versions_app">Ứng dụng v%1$s/%2$s</string>
     <string name="settings_versions_engine">EngineJs %1$s</string>
     <string name="settings_versions_player">PlayerJs %1$s</string>
-    <string name="settings_licenses_intro">YMusic là phần mềm mã nguồn mở theo giấy phép GNU GPL v3.0. Ứng dụng bao gồm các thành phần sau:</string>
+    <string name="settings_licenses_intro">PodcastPipe là phần mềm mã nguồn mở theo giấy phép GNU GPL v3.0. Ứng dụng bao gồm các thành phần sau:</string>
     <string name="feedback_intro">Hãy cho chúng tôi biết điều gì bị lỗi hoặc bạn muốn có thêm gì, qua GitHub hoặc email. Hãy kèm thông tin ẩn danh bên dưới để chúng tôi tìm nhật ký của bạn và phản hồi.</string>
     <string name="feedback_info_title">Thông tin ẩn danh</string>
     <string name="feedback_copy">Sao chép</string>
@@ -315,7 +315,7 @@
     <string name="feedback_github_hint">Công khai. Phù hợp nhất cho lỗi và ý tưởng — người khác có thể theo dõi và bổ sung.</string>
     <string name="feedback_email_title">Gửi email tới %1$s</string>
     <string name="feedback_email_hint">Riêng tư. Phù hợp nhất cho câu hỏi về tài khoản hoặc cá nhân.</string>
-    <string name="feedback_email_subject">Góp ý YMusic</string>
+    <string name="feedback_email_subject">Góp ý PodcastPipe</string>
     <string name="feedback_prefilled_note">Cả hai đều mở với thông tin đã được điền sẵn. Nếu thiếu, hãy dán vào — không có nó chúng tôi không thể hỗ trợ.</string>
     <string name="feedback_reports_off_title">Báo cáo ẩn danh đang tắt</string>
     <string name="feedback_reports_off_message">Để xem xét sự cố của bạn, chúng tôi cần nhật ký của ứng dụng. Nhấn Tiếp tục, YMusic sẽ bật lại báo cáo ẩn danh và gửi nhật ký.</string>
@@ -370,7 +370,7 @@
     <string name="cd_drag_to_reorder">Kéo để sắp xếp lại</string>
     <string name="cd_send">Gửi</string>
     <string name="cd_vote">Bình chọn</string>
-    <string name="cd_open_app">Mở YMusic</string>
+    <string name="cd_open_app">Mở PodcastPipe</string>
     <string name="cd_stop_dismiss">Dừng và đóng</string>
     <string name="mini_player_nothing_playing">Không có gì đang phát</string>
     <string name="folder_picker_title">Chọn thư mục nhạc</string>
@@ -405,7 +405,7 @@
     <string name="settings_system_audio_fx">Dùng hiệu ứng âm thanh hệ thống</string>
     <string name="settings_system_audio_fx_hint">Cho phép ứng dụng equalizer trên thiết bị chỉnh âm thanh. Tắt equalizer trong ứng dụng.</string>
     <string name="signin_preface_title">Đăng nhập bằng YouTube</string>
-    <string name="signin_preface_subtitle">và dùng mọi tính năng của YouTube ngay trong YMusic</string>
+    <string name="signin_preface_subtitle">và dùng mọi tính năng của YouTube ngay trong PodcastPipe</string>
     <string name="signin_enables">Đăng nhập để có:</string>
     <string name="signin_feature_home">Trang chủ YouTube dành riêng cho bạn</string>
     <string name="signin_feature_subscriptions">Nguồn cấp kênh đăng ký</string>
@@ -686,7 +686,7 @@
     <string name="cookie_unlock_sign_out_hint">Xoá thông tin đăng nhập đã lưu này.</string>
     <string name="cookie_unlock_sign_out_title">Đăng xuất?</string>
     <string name="cookie_unlock_sign_out_body">Thao tác này xoá thông tin đăng nhập đã lưu trên máy tính này. Để đăng nhập lại, hãy quét mã QR bằng ứng dụng YMusic.</string>
-    <string name="link_unsupported">YMusic không mở được liên kết này</string>
+    <string name="link_unsupported">PodcastPipe không mở được liên kết này</string>
     <string name="link_open_failed">Không mở được: %1$s</string>
     <string name="link_queued_next">Sẽ phát tiếp theo</string>
     <string name="link_queued_last">Đã thêm vào cuối danh sách phát</string>
@@ -805,4 +805,33 @@
     <string name="downloads_cancel_selected_message">Phần đã tải xuống đến nay sẽ bị xóa.</string>
     <string name="downloads_cancel_selected_keep">Giữ lại</string>
     <string name="data_dir_unusable">YMusic không thể mở thư mục dữ liệu của ứng dụng, %1$s. Hãy đảm bảo đó là thư mục bạn có thể ghi vào, rồi mở lại YMusic. (%2$s)</string>
+    <string name="section_podcasts">Podcasts</string>
+    <string name="section_episodes">Episodes</string>
+    <string name="section_profile">Profile</string>
+    <string name="podcast_video">Video</string>
+    <string name="podcast_forward_seconds">Forward %1$d seconds</string>
+    <string name="podcast_rewind_seconds">Rewind %1$d seconds</string>
+    <string name="podcast_starred">Starred</string>
+    <string name="podcast_listen_later">Listen Later</string>
+    <string name="podcast_finished">Finished</string>
+    <string name="podcast_unplayed">Unplayed</string>
+    <string name="podcast_in_progress">In Progress</string>
+    <string name="podcast_listening_stats">Listening statistics</string>
+    <string name="podcast_listening_minutes">Listening time in minutes: %1$d</string>
+    <string name="podcast_marked_finished">Episodes marked finished: %1$d</string>
+    <string name="podcast_grid">Grid</string>
+    <string name="podcast_list">List</string>
+    <string name="podcast_pin">Pinned</string>
+    <string name="podcast_search_followed">Search followed podcasts</string>
+    <string name="podcast_account">YouTube account</string>
+    <string name="podcast_listening_history">Listening history</string>
+    <string name="podcast_chapters">Chapters</string>
+    <string name="podcast_previous_chapter">Previous chapter</string>
+    <string name="podcast_next_chapter">Next chapter</string>
+    <string name="podcast_channel_shuffle">Shuffle channel</string>
+    <string name="podcast_channel_years">Shuffle by year</string>
+    <string name="podcast_channel_loading">Looking up upload years…</string>
+    <string name="podcast_channel_empty">No channel videos available to shuffle</string>
+    <string name="podcast_channel_years_missing">No upload years are available</string>
+    <string name="podcast_archived">Đã lưu trữ</string>
 </resources>

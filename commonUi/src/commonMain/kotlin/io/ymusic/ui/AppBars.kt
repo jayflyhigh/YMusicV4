@@ -51,6 +51,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Search
@@ -420,10 +421,12 @@ internal fun DesignAppBar(
     onSearch: (() -> Unit)?,
     titleReserveWidthOf: List<String> = emptyList(),
     inlineContent: (@Composable () -> Unit)? = null,
+    podcastBrand: Boolean = false,
+    trailingContent: (@Composable () -> Unit)? = null,
 ) {
     AppBarRow {
         if (onMenu != null) {
-            ActionIcon(Icons.Default.Menu, stringResource(Res.string.cd_menu), onClick = onMenu)
+            ActionIcon(if (podcastBrand) Icons.Default.Headphones else Icons.Default.Menu, stringResource(Res.string.cd_menu), onClick = onMenu)
         } else {
             Spacer(Modifier.width(DesignSpacing.Space8))
         }
@@ -436,6 +439,7 @@ internal fun DesignAppBar(
         if (onSearch != null) {
             ActionIcon(Icons.Default.Search, stringResource(Res.string.cd_search), onClick = onSearch)
         }
+        trailingContent?.invoke()
     }
 }
 
@@ -829,6 +833,7 @@ internal fun SwipeDownDismissBox(
     onPeek: (Float) -> Unit = {},
     /** Off without touch (nothing to swipe with) and on desktop, where a peek would show the transparent video hole. */
     enabled: Boolean = true,
+    onSwipeUp: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val peek = remember { Animatable(0f) }
@@ -840,6 +845,7 @@ internal fun SwipeDownDismissBox(
     drag.stiffnessPx = with(density) { RubberPeekStiffness.toPx() }
     val defaultCommit = with(density) { DismissDragDistance.toPx() }
     drag.commitPx = defaultCommit
+    val currentOnSwipeUp by rememberUpdatedState(onSwipeUp)
     val currentOnPeek by rememberUpdatedState(onPeek)
     LaunchedEffect(peek) { snapshotFlow { peek.value }.collect { currentOnPeek(it) } }
 
@@ -859,14 +865,22 @@ internal fun SwipeDownDismissBox(
             }
             .nestedScroll(drag.connection)
             .pointerInput(Unit) {
+                var swipeUp = 0f
                 detectVerticalDragGestures(
+                    onDragStart = { swipeUp = 0f },
                     onVerticalDrag = { change, amount ->
-                        if (amount > 0f || drag.raw > 0f) {
+                        if (currentOnSwipeUp != null && (swipeUp > 0f || amount < 0f && drag.raw <= 0f)) {
+                            swipeUp = (swipeUp - amount).coerceAtLeast(0f)
+                            change.consume()
+                        } else if (amount > 0f || drag.raw > 0f) {
                             change.consume()
                             drag.report(amount)
                         }
                     },
-                    onDragEnd = { if (drag.raw > 0f) drag.settle() },
+                    onDragEnd = {
+                        if (drag.raw > 0f) drag.settle()
+                        else if (swipeUp >= 18.dp.toPx()) currentOnSwipeUp?.invoke()
+                    },
                     onDragCancel = { if (drag.raw > 0f) drag.settle() },
                 )
             }

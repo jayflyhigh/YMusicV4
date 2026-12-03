@@ -257,7 +257,7 @@
     <string name="settings_show_fps_hint">再生中の動画に毎秒のフレーム数を重ねて表示します。一時停止中や画面を離れると計測は停止します。</string>
     <string name="settings_licenses">オープンソースライセンス</string>
     <string name="settings_terms">利用規約とプライバシー</string>
-    <string name="settings_licenses_intro">YMusic は GNU GPL v3.0 のもとで公開されているオープンソースです。以下のコンポーネントを含みます：</string>
+    <string name="settings_licenses_intro">PodcastPipe は GNU GPL v3.0 のもとで公開されているオープンソースです。以下のコンポーネントを含みます：</string>
 
     <!-- Feedback -->
     <string name="feedback_intro">不具合やご要望を GitHub またはメールでお知らせください。ログを確認して返信できるよう、下の匿名情報を添えてください。</string>
@@ -273,7 +273,7 @@
     <string name="feedback_github_hint">公開。バグやアイデアに最適 — 他のユーザーもフォローや追記ができます。</string>
     <string name="feedback_email_title">%1$s にメール</string>
     <string name="feedback_email_hint">非公開。アカウントや個人的なご質問に最適です。</string>
-    <string name="feedback_email_subject">YMusic へのフィードバック</string>
+    <string name="feedback_email_subject">PodcastPipe へのフィードバック</string>
     <string name="feedback_prefilled_note">どちらも情報が入力済みの状態で開きます。入っていない場合は貼り付けてください — この情報がないとサポートできません。</string>
     <string name="feedback_reports_off_title">匿名レポートがオフです</string>
     <string name="feedback_reports_off_message">問題を調べるには、このアプリのログが必要です。「続行」をタップすると、YMusic が匿名レポートを再びオンにしてログを送信します。</string>
@@ -334,7 +334,7 @@
 
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">YouTube でサインイン</string>
-    <string name="signin_preface_subtitle">YMusic で YouTube のすべての機能を利用できます</string>
+    <string name="signin_preface_subtitle">PodcastPipe で YouTube のすべての機能を利用できます</string>
     <string name="signin_enables">サインインすると次のことが可能になります：</string>
     <string name="signin_feature_home">あなたに合わせた YouTube ホームフィード</string>
     <string name="signin_feature_subscriptions">登録チャンネルのフィード</string>
@@ -684,4 +684,33 @@
     <string name="downloads_cancel_selected_message">これまでにダウンロードしたデータは削除されます。</string>
     <string name="downloads_cancel_selected_keep">キャンセルしない</string>
     <string name="data_dir_unusable">YMusic はデータフォルダ（%1$s）を開けません。書き込み可能なフォルダであることを確認してから、YMusic をもう一度開いてください。(%2$s)</string>
+    <string name="section_podcasts">Podcasts</string>
+    <string name="section_episodes">Episodes</string>
+    <string name="section_profile">Profile</string>
+    <string name="podcast_video">Video</string>
+    <string name="podcast_forward_seconds">Forward %1$d seconds</string>
+    <string name="podcast_rewind_seconds">Rewind %1$d seconds</string>
+    <string name="podcast_starred">Starred</string>
+    <string name="podcast_listen_later">Listen Later</string>
+    <string name="podcast_finished">Finished</string>
+    <string name="podcast_unplayed">Unplayed</string>
+    <string name="podcast_in_progress">In Progress</string>
+    <string name="podcast_listening_stats">Listening statistics</string>
+    <string name="podcast_listening_minutes">Listening time in minutes: %1$d</string>
+    <string name="podcast_marked_finished">Episodes marked finished: %1$d</string>
+    <string name="podcast_grid">Grid</string>
+    <string name="podcast_list">List</string>
+    <string name="podcast_pin">Pinned</string>
+    <string name="podcast_search_followed">Search followed podcasts</string>
+    <string name="podcast_account">YouTube account</string>
+    <string name="podcast_listening_history">Listening history</string>
+    <string name="podcast_chapters">Chapters</string>
+    <string name="podcast_previous_chapter">Previous chapter</string>
+    <string name="podcast_next_chapter">Next chapter</string>
+    <string name="podcast_channel_shuffle">Shuffle channel</string>
+    <string name="podcast_channel_years">Shuffle by year</string>
+    <string name="podcast_channel_loading">Looking up upload years…</string>
+    <string name="podcast_channel_empty">No channel videos available to shuffle</string>
+    <string name="podcast_channel_years_missing">No upload years are available</string>
+    <string name="podcast_archived">アーカイブ済み</string>
 </resources>

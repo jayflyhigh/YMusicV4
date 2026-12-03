@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.automirrored.outlined.QueueMusic
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.CloudOff
@@ -37,8 +38,11 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
@@ -77,12 +81,18 @@ import io.ymusic.ui.resources.error_playlist_backup_invalid
 import io.ymusic.ui.resources.error_playlist_backup_newer
 import io.ymusic.ui.resources.error_supervised_account
 import io.ymusic.ui.resources.feed_empty
+import io.ymusic.ui.resources.link_queued_next
 import io.ymusic.ui.resources.media_engine_unavailable
 import io.ymusic.ui.resources.menu_add_to_playlist
 import io.ymusic.ui.resources.menu_play_single
 import io.ymusic.ui.resources.menu_remove
 import io.ymusic.ui.resources.menu_remove_from_playlist
 import io.ymusic.ui.resources.menu_start_radio
+import io.ymusic.ui.resources.podcast_archived
+import io.ymusic.ui.resources.podcast_finished
+import io.ymusic.ui.resources.podcast_listen_later
+import io.ymusic.ui.resources.podcast_pin
+import io.ymusic.ui.resources.podcast_starred
 import io.ymusic.ui.resources.queue_last
 import io.ymusic.ui.resources.queue_next
 import io.ymusic.ui.resources.quick_download_menu
@@ -365,6 +375,12 @@ fun FeedList(
     topContent: (@Composable () -> Unit)? = null,
     listState: LazyListState? = null,
     onDeeplink: ((link: String, title: String?) -> Unit)? = null,
+    forceGrid: Boolean = false,
+    forceList: Boolean = false,
+    itemFilter: ((YtFeedItem) -> Boolean)? = null,
+    itemOrder: ((List<YtFeedItem>) -> List<YtFeedItem>)? = null,
+    episodeSwipeActions: Boolean = false,
+    podcastGridColumns: Int? = null,
 ) {
     val state by pager.state.collectAsStateWithLifecycle()
     // Pull-to-refresh / F5 reloads the surface from the top: drop any chip filter and take the
@@ -399,7 +415,16 @@ fun FeedList(
                 ErrorState(s.code) { pager.refresh() }
             }
             is Pager.State.Ready -> {
-                if (s.sections.all { it.items.isEmpty() }) {
+                val visible = if (itemFilter == null && itemOrder == null) {
+                    s
+                } else {
+                    s.copy(sections = s.sections.mapNotNull { section ->
+                        val filtered = itemFilter?.let { section.items.filter(it) } ?: section.items
+                        val items = itemOrder?.invoke(filtered) ?: filtered
+                        if (items.isEmpty()) null else section.copy(items = items)
+                    })
+                }
+                if (visible.sections.all { it.items.isEmpty() } && visible.continuation == null) {
                     Column(modifier) {
                         topContent?.invoke()
                         FeedChips(s, pager)
@@ -421,7 +446,7 @@ fun FeedList(
                         }
                     }
                 } else {
-                    FeedSections(s, pager, coordinator, modifier, onOpen, onPlayItem, topContent, listState, onDeeplink)
+                    FeedSections(visible, pager, coordinator, modifier, onOpen, onPlayItem, topContent, listState, onDeeplink, forceGrid, forceList, episodeSwipeActions, podcastGridColumns)
                 }
             }
         }
@@ -579,6 +604,10 @@ private fun FeedSections(
     topContent: (@Composable () -> Unit)? = null,
     hoistedListState: LazyListState? = null,
     onDeeplink: ((link: String, title: String?) -> Unit)? = null,
+    forceGrid: Boolean = false,
+    forceList: Boolean = false,
+    episodeSwipeActions: Boolean = false,
+    podcastGridColumns: Int? = null,
 ) {
     // Collapsible sections start collapsed; the map survives recomposition, keyed by section slot.
     val expanded = remember { mutableStateMapOf<Int, Boolean>() }
@@ -586,11 +615,27 @@ private fun FeedSections(
     val moreFocus = remember(pager) { LoadMoreFocus() }
     val itemTotal = state.sections.sumOf { it.items.size }
     moreFocus.Settle(loading = state.loadingMore, count = itemTotal, controlShown = state.continuation != null)
+    val finishedEpisodeIds = if (episodeSwipeActions && platformUsesTouch) {
+        val library = coordinator.graph.localPodcasts
+        val records by remember(library) { library.episodes(EpisodeMark.Finished) }.collectAsStateWithLifecycle()
+        remember(library, records) { library.episodeItems(records).mapTo(mutableSetOf()) { it.id } }
+    } else {
+        null
+    }
     BoxWithConstraints(modifier.fillMaxSize()) {
         val layoutWidth = railStableWidth(maxWidth)
         val metrics = gridMetricsFor(layoutWidth)
-        val layout = feedLayoutFor(layoutWidth)
-        val columns = if (layout != FeedLayout.Grid) 1 else gridColumnsFor(layoutWidth)
+        val layout = when {
+            forceList -> FeedLayout.SquareList
+            finishedEpisodeIds != null && layoutWidth >= 320.dp -> FeedLayout.WideList
+            forceGrid && layoutWidth >= 320.dp -> FeedLayout.Grid
+            else -> feedLayoutFor(layoutWidth)
+        }
+        val columns = when {
+            layout != FeedLayout.Grid -> 1
+            podcastGridColumns != null -> podcastGridColumns.coerceIn(2, if (layoutWidth >= 360.dp) 3 else 2)
+            else -> gridColumnsFor(layoutWidth)
+        }
         val wide = layout == FeedLayout.WideList
         val compactTitle = feedCompactTitleFor(layoutWidth)
         val listState = hoistedListState ?: rememberLazyListState()
@@ -638,6 +683,8 @@ private fun FeedSections(
                     onOpen = onOpen,
                     onPlayItem = onPlayItem,
                     onDeeplink = onDeeplink,
+                    finishedEpisodeIds = finishedEpisodeIds,
+                    podcastArtGrid = podcastGridColumns != null,
                 )
                 firstIndex += section.items.size
             }
@@ -687,6 +734,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.feedSection(
     onOpen: ((YtFeedItem) -> Unit)? = null,
     onPlayItem: ((YtFeedItem) -> Unit)? = null,
     onDeeplink: ((link: String, title: String?) -> Unit)? = null,
+    finishedEpisodeIds: Set<String>? = null,
+    podcastArtGrid: Boolean = false,
 ) {
     if (section.header != null || section.collapsible) {
         item {
@@ -734,14 +783,17 @@ private fun androidx.compose.foundation.lazy.LazyListScope.feedSection(
     if (columns == 1) {
         items(shown.size, key = { keys[it] }) { i ->
             val item = shown[i]
-            FeedListItem(
-                item,
-                actions = itemActions(item, coordinator),
-                onClick = rememberItemClick(item, section, coordinator, onOpen, onPlayItem),
-                modifier = moreFocus.item(firstIndex + i).then(sectionFocus.item(i)),
-                wide = wide,
-                compactTitle = compactTitle,
-            )
+            val actions = itemActions(item, coordinator)
+            val onClick = rememberItemClick(item, section, coordinator, onOpen, onPlayItem)
+            val modifier = moreFocus.item(firstIndex + i).then(sectionFocus.item(i))
+            if (finishedEpisodeIds != null && item.kind == YtFeedItem.KIND_VIDEO && onClick != null) {
+                val canFinish = item.id !in finishedEpisodeIds && (item.watchedPercent ?: 0) < 100
+                EpisodeSwipeActions(item, coordinator, canFinish) {
+                    PodcastEpisodeCard(item, actions, onClick, modifier)
+                }
+            } else {
+                FeedListItem(item, actions, onClick, modifier, wide = wide, compactTitle = compactTitle)
+            }
         }
     } else {
         val rows = shown.chunked(columns)
@@ -768,6 +820,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.feedSection(
                         onClick = rememberItemClick(item, section, coordinator, onOpen, onPlayItem),
                         modifier = Modifier.weight(1f).then(moreFocus.item(firstIndex + position)).then(sectionFocus.item(position)),
                         inset = metrics.inset,
+                        podcastArt = podcastArtGrid,
                     )
                 }
                 repeat(columns - rows[r].size) { Spacer(Modifier.weight(1f)) }
@@ -778,6 +831,62 @@ private fun androidx.compose.foundation.lazy.LazyListScope.feedSection(
         item(key = showMoreKey(sectionIndex)) {
             SectionToggle(section, collapsedCount, expanded, sectionFocus, onToggle)
         }
+    }
+}
+
+@Composable
+private fun EpisodeSwipeActions(
+    item: YtFeedItem,
+    coordinator: PlaybackCoordinator,
+    canFinish: Boolean,
+    row: @Composable () -> Unit,
+) {
+    val state = rememberSwipeToDismissBoxState()
+    val snackbar = LocalSnackbar.current
+    val queued = stringResource(Res.string.link_queued_next)
+    val finished = stringResource(Res.string.podcast_finished)
+    val library = coordinator.graph.localPodcasts
+    LaunchedEffect(state.currentValue, item.id) {
+        when (state.currentValue) {
+            SwipeToDismissBoxValue.StartToEnd -> {
+                coordinator.queueEpisodeNext(item)
+                snackbar(queued)
+            }
+            SwipeToDismissBoxValue.EndToStart -> {
+                library.finish(item)
+                snackbar(finished)
+            }
+            SwipeToDismissBoxValue.Settled -> return@LaunchedEffect
+        }
+        state.snapTo(SwipeToDismissBoxValue.Settled)
+    }
+    SwipeToDismissBox(
+        state,
+        enableDismissFromEndToStart = canFinish,
+        backgroundContent = {
+            val direction = state.dismissDirection
+            if (direction != SwipeToDismissBoxValue.Settled) {
+                val queueNext = direction == SwipeToDismissBoxValue.StartToEnd
+                val colors = MaterialTheme.colorScheme
+                Row(
+                    Modifier.fillMaxSize().background(if (queueNext) colors.primaryContainer else colors.secondaryContainer)
+                        .padding(horizontal = 20.dp),
+                    horizontalArrangement = if (queueNext) Arrangement.Start else Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val tint = if (queueNext) colors.onPrimaryContainer else colors.onSecondaryContainer
+                    Icon(if (queueNext) Icons.AutoMirrored.Outlined.QueueMusic else Icons.Default.Check, null, tint = tint)
+                    Text(
+                        stringResource(if (queueNext) Res.string.queue_next else Res.string.podcast_finished),
+                        Modifier.padding(start = 8.dp),
+                        color = tint,
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+            }
+        },
+    ) {
+        Box(Modifier.fillMaxWidth().background(DesignColors.Surface)) { row() }
     }
 }
 
@@ -865,12 +974,18 @@ private fun itemActions(item: YtFeedItem, coordinator: PlaybackCoordinator): Ite
     val removeFromYtPlaylist = LocalRemoveFromYtPlaylist.current
     val share = LocalShareYoutube.current
     val subscribe = if (item.kind == YtFeedItem.KIND_CHANNEL) rememberChannelSubscriber(coordinator) else null
+    val marks = when (item.kind) {
+        YtFeedItem.KIND_VIDEO -> rememberEpisodeMarks(item, coordinator.graph.localPodcasts)
+        YtFeedItem.KIND_CHANNEL -> listOf(rememberPinAction(item.id, coordinator.graph.localPodcasts))
+        else -> emptyList()
+    }
     val entries = if (item.kind == YtFeedItem.KIND_VIDEO) {
         buildList {
             add(stringResource(Res.string.menu_play_single) to { coordinator.playSingle(item) })
             add(stringResource(Res.string.menu_start_radio) to { coordinator.playNow(item) })
             add(stringResource(Res.string.queue_next) to { coordinator.playNext(item) })
             add(stringResource(Res.string.queue_last) to { coordinator.playLater(item) })
+            marks.forEach { add(it.label to it.toggle) }
             if (ytPlaylists != null) {
                 add(stringResource(Res.string.menu_add_to_playlist) to { ytPlaylists.addToPlaylist(item.id) })
             }
@@ -903,9 +1018,39 @@ private fun itemActions(item: YtFeedItem, coordinator: PlaybackCoordinator): Ite
     }
     // Keyed by everything the entries capture (a new capture joins the keys): equal inputs hand back the same instance,
     // so the row can skip.
-    val labels = entries.map { it.first }
-    return remember(item, coordinator, downloadLauncher, quickPreset, removeFromTopTracks, ytPlaylists, removeFromYtPlaylist, share, subscribe, labels) {
-        ItemActions(entries)
+    val actions = if (item.kind == YtFeedItem.KIND_CHANNEL) entries + marks.map { it.label to it.toggle } else entries
+    val labels = actions.map { it.first }
+    return remember(item, coordinator, downloadLauncher, quickPreset, removeFromTopTracks, ytPlaylists, removeFromYtPlaylist, share, subscribe, labels, marks) {
+        ItemActions(actions, marks.filter { it.selected }.map { it.label }.toSet())
+    }
+}
+
+private data class EpisodeMarkAction(val label: String, val selected: Boolean, val toggle: () -> Unit)
+
+@Composable
+private fun rememberPinAction(id: String, library: LocalPodcasts): EpisodeMarkAction {
+    val scope = rememberCoroutineScope()
+    val pinned by library.pinned.collectAsStateWithLifecycle()
+    val toggle = remember(scope, library, id) { { scope.launch { library.togglePin(id) }; Unit } }
+    return EpisodeMarkAction(stringResource(Res.string.podcast_pin), id in pinned, toggle)
+}
+
+@Composable
+private fun rememberEpisodeMarks(item: YtFeedItem, library: LocalPodcasts): List<EpisodeMarkAction> {
+    val scope = rememberCoroutineScope()
+    return EpisodeMark.entries.map { mark ->
+        val records by remember(library, mark) { library.episodes(mark) }.collectAsStateWithLifecycle()
+        val label = stringResource(
+            when (mark) {
+                EpisodeMark.Starred -> Res.string.podcast_starred
+                EpisodeMark.ListenLater -> Res.string.podcast_listen_later
+                EpisodeMark.Finished -> Res.string.podcast_finished
+                EpisodeMark.Archived -> Res.string.podcast_archived
+            },
+        )
+        val selected = remember(library, records, item.id) { library.episodeItems(records).any { it.id == item.id } }
+        val toggle = remember(scope, library, mark, item) { { scope.launch { library.toggle(mark, item) }; Unit } }
+        EpisodeMarkAction(label, selected, toggle)
     }
 }
 

@@ -262,7 +262,7 @@
     <string name="settings_show_fps_hint">Ku tus tirada sawirada ilbiriqsigiiba muuqaalka La daarayo. Cabbiriddu way joogsataa marka la hakiyo ama aad ka baxdo shaashaddaas.</string>
     <string name="settings_licenses">Laysinada tixraaca furan</string>
     <string name="settings_terms">Shuruudaha &amp; asturnaanta</string>
-    <string name="settings_licenses_intro">YMusic waa tixraac furan oo hoos yimaada GNU GPL v3.0. Wuxuu ka kooban yahay qaybahan:</string>
+    <string name="settings_licenses_intro">PodcastPipe waa tixraac furan oo hoos yimaada GNU GPL v3.0. Wuxuu ka kooban yahay qaybahan:</string>
 
     <!-- Feedback -->
     <string name="feedback_intro">Noo sheeg waxa khaldamay ama waxaad jeclaan lahayd inaad aragto, GitHub ama iimayl. Ku dar xogtaada qarsoon ee hoose si aan u helno diiwaannadaada oo aan kuugu jawaabno.</string>
@@ -278,7 +278,7 @@
     <string name="feedback_github_hint">Dadweyne. Ugu fiican cilladaha iyo fikradaha — kuwo kale ayaa raaci kara oo ku dari kara.</string>
     <string name="feedback_email_title">Iimayl u dir %1$s</string>
     <string name="feedback_email_hint">Gaar ah. Ugu fiican su’aalaha akoonka ama kuwa shakhsiga ah.</string>
-    <string name="feedback_email_subject">Jawaab-celin YMusic</string>
+    <string name="feedback_email_subject">Jawaab-celin PodcastPipe</string>
     <string name="feedback_prefilled_note">Labaduba waxay ku furmaan macluumaadka oo horay loo buuxiyay. Haddii uu maqan yahay, ku dheji — la’aantiis kuma caawin karno.</string>
     <string name="feedback_reports_off_title">Warbixinnada qarsoodiga ah way dansan yihiin</string>
     <string name="feedback_reports_off_message">Si aan u baarno dhibaatadaada waxaan u baahanahay diiwaannada app-kan. Taabo Sii wad, YMusic waxay dib u shidaysaa warbixinnada qarsoodiga ah oo diraysaa diiwaannada.</string>
@@ -339,7 +339,7 @@
 
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">Ku gal YouTube</string>
-    <string name="signin_preface_subtitle">oo YMusic gudihiisa ka hel dhammaan adeegyada YouTube</string>
+    <string name="signin_preface_subtitle">oo PodcastPipe gudihiisa ka hel dhammaan adeegyada YouTube</string>
     <string name="signin_enables">Markaad gasho waxaa kuu furmaya:</string>
     <string name="signin_feature_home">Bogga hore ee YouTube oo kuu gaar ah</string>
     <string name="signin_feature_subscriptions">Bogga rukunka</string>
@@ -697,4 +697,33 @@
     <string name="downloads_cancel_selected_message">Wixii ilaa hadda la soo dejiyay waa la tirtirayaa.</string>
     <string name="downloads_cancel_selected_keep">Hay</string>
     <string name="data_dir_unusable">YMusic ma furi karto galkadeeda xogta, %1$s. Hubi inay tahay gal aad wax ku qori karto, kadibna mar kale fur YMusic. (%2$s)</string>
+    <string name="section_podcasts">Podcasts</string>
+    <string name="section_episodes">Episodes</string>
+    <string name="section_profile">Profile</string>
+    <string name="podcast_video">Video</string>
+    <string name="podcast_forward_seconds">Forward %1$d seconds</string>
+    <string name="podcast_rewind_seconds">Rewind %1$d seconds</string>
+    <string name="podcast_starred">Starred</string>
+    <string name="podcast_listen_later">Listen Later</string>
+    <string name="podcast_finished">Finished</string>
+    <string name="podcast_unplayed">Unplayed</string>
+    <string name="podcast_in_progress">In Progress</string>
+    <string name="podcast_listening_stats">Listening statistics</string>
+    <string name="podcast_listening_minutes">Listening time in minutes: %1$d</string>
+    <string name="podcast_marked_finished">Episodes marked finished: %1$d</string>
+    <string name="podcast_grid">Grid</string>
+    <string name="podcast_list">List</string>
+    <string name="podcast_pin">Pinned</string>
+    <string name="podcast_search_followed">Search followed podcasts</string>
+    <string name="podcast_account">YouTube account</string>
+    <string name="podcast_listening_history">Listening history</string>
+    <string name="podcast_chapters">Chapters</string>
+    <string name="podcast_previous_chapter">Previous chapter</string>
+    <string name="podcast_next_chapter">Next chapter</string>
+    <string name="podcast_channel_shuffle">Shuffle channel</string>
+    <string name="podcast_channel_years">Shuffle by year</string>
+    <string name="podcast_channel_loading">Looking up upload years…</string>
+    <string name="podcast_channel_empty">No channel videos available to shuffle</string>
+    <string name="podcast_channel_years_missing">No upload years are available</string>
+    <string name="podcast_archived">La kaydiyey</string>
 </resources>

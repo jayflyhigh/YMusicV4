@@ -245,6 +245,7 @@ private suspend fun readItem(r: JsonReader): YtFeedItem {
     var ownerBadge: String? = null
     var accent: String? = null
     var removeToken: String? = null
+    var publicationDate: String? = null
     r.beginObject()
     while (r.hasNextObjectKey()) {
         when (r.nextKey()) {
@@ -268,6 +269,7 @@ private suspend fun readItem(r: JsonReader): YtFeedItem {
             "ownerBadge" -> ownerBadge = r.stringOrNull()
             "accent" -> accent = r.stringOrNull()
             "removeToken" -> removeToken = r.stringOrNull()
+            "publicationDate" -> publicationDate = r.stringOrNull()
             else -> r.skipValue()
         }
     }
@@ -275,7 +277,7 @@ private suspend fun readItem(r: JsonReader): YtFeedItem {
     return YtFeedItem(
         kind, id, title, subtitleLine1, subtitleLine2, channelId, channelTitle, channelUrl, url, thumbs,
         duration, durationMs, itemCount, live, musicVideo, watchedPercent, album, ownerBadge,
-        accent, removeToken,
+        accent, removeToken, publicationDate,
     )
 }
 
@@ -426,6 +428,8 @@ internal suspend fun readVideoDetails(r: JsonReader): YtVideoDetails {
     var description: String? = null
     var commentsCount: String? = null
     var commentsContinuation: String? = null
+    var publicationDate: String? = null
+    var chapters: List<YtChapter> = emptyList()
     r.beginObject()
     while (r.hasNextObjectKey()) {
         when (r.nextKey()) {
@@ -440,6 +444,8 @@ internal suspend fun readVideoDetails(r: JsonReader): YtVideoDetails {
             "likeStatus" -> likeStatus = r.stringOrNull() ?: YtVideoDetails.INDIFFERENT
             "rateTokens" -> rateTokens = r.readStringMap()
             "description" -> description = r.stringOrNull()
+            "publicationDate" -> publicationDate = r.stringOrNull()
+            "chapters" -> chapters = r.readArrayOf { readChapter(it) }
             "commentsCount" -> commentsCount = r.stringOrNull()
             "commentsContinuation" -> commentsContinuation = r.stringOrNull()
             else -> r.skipValue()
@@ -448,8 +454,23 @@ internal suspend fun readVideoDetails(r: JsonReader): YtVideoDetails {
     r.endObject()
     return YtVideoDetails(
         title, channelTitle, channelUrl, channelThumbs, subscribers, factoids, likeCount, likeCountLiked, likeStatus,
-        rateTokens, description, commentsCount, commentsContinuation,
+        rateTokens, description, commentsCount, commentsContinuation, publicationDate, chapters,
     )
+}
+
+private suspend fun readChapter(r: JsonReader): YtChapter {
+    var startMs = -1L
+    var title = ""
+    r.beginObject()
+    while (r.hasNextObjectKey()) {
+        when (r.nextKey()) {
+            "startMs" -> startMs = r.longOrNull() ?: -1L
+            "title" -> title = r.stringOrNull().orEmpty()
+            else -> r.skipValue()
+        }
+    }
+    r.endObject()
+    return YtChapter(startMs, title)
 }
 
 private suspend fun JsonReader.readStringMap(): Map<String, String> {

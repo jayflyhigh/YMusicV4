@@ -170,6 +170,59 @@ class PlayAgainStore(
         ) { bindString(0, queueId) }.value
     }
 
+    internal suspend fun saveEpisodePosition(videoId: String, positionMs: Long, durationMs: Long) {
+        withContext(io) {
+            driver.execute(
+                null,
+                "INSERT OR REPLACE INTO episode_progress(video_id, position_ms, duration_ms) VALUES (?, ?, ?)",
+                3,
+            ) {
+                bindString(0, videoId)
+                bindLong(1, positionMs)
+                bindLong(2, durationMs)
+            }
+        }
+    }
+
+    suspend fun episodePosition(videoId: String): Long = withContext(io) {
+        val saved = driver.executeQuery(
+            null,
+            "SELECT position_ms, duration_ms FROM episode_progress WHERE video_id = ?",
+            { cursor ->
+                QueryResult.Value(
+                    if (cursor.next().value) resumePosition(cursor.getLong(0)!!, cursor.getLong(1)!!) else null,
+                )
+            },
+            1,
+        ) { bindString(0, videoId) }.value
+        saved ?: legacyEpisodePosition(videoId)
+    }
+
+    // Keep existing listening history usable until the episode gets a dedicated record.
+    private fun legacyEpisodePosition(videoId: String): Long =
+        driver.executeQuery(
+            null,
+            "SELECT queue_index, position_ms, duration_ms, items FROM play_again WHERE instr(items, ?) > 0 ORDER BY updated_at DESC",
+            { cursor ->
+                var position = 0L
+                while (cursor.next().value) {
+                    val index = cursor.getLong(0)!!.toInt()
+                    val current = decodeItems(cursor.getString(3)!!).getOrNull(index)
+                    if (current is PlayableItem.YtMedia && current.videoId == videoId) {
+                        val savedPosition = cursor.getLong(1)!!
+                        val duration = cursor.getLong(2)!!
+                        position = resumePosition(savedPosition, duration)
+                        break
+                    }
+                }
+                QueryResult.Value(position)
+            },
+            1,
+        ) { bindString(0, "\"videoId\":${JsonPrimitive(videoId)}") }.value
+
+    private fun resumePosition(positionMs: Long, durationMs: Long): Long =
+        if (durationMs <= 0 || durationMs - positionMs > 1_000) positionMs else 0L
+
     suspend fun delete(queueId: String) {
         withContext(io) {
             driver.execute(null, "DELETE FROM play_again WHERE queue_id = ?", 1) { bindString(0, queueId) }

@@ -3,7 +3,14 @@
 
 import { channelUrl } from "./parse";
 import { absImageUrl, asString, get, isObj, textOf, thumbsOf, walk } from "./scan";
-import type { WireChip, WireComment, WireCommentPage, WireFactoid, WireVideoDetails } from "./wire";
+import type {
+  WireChapter,
+  WireChip,
+  WireComment,
+  WireCommentPage,
+  WireFactoid,
+  WireVideoDetails,
+} from "./wire";
 
 /** The token a continuation item (an auto-trigger or a "Show more" button) carries. */
 function continuationToken(item: unknown): string | undefined {
@@ -103,11 +110,31 @@ function setRating(out: WireVideoDetails, vm: Record<string, unknown>): void {
 
 export function videoDetailsOf(root: Record<string, unknown>): WireVideoDetails {
   const out: WireVideoDetails = {};
+  const chapters: WireChapter[] = [];
   walk(root, (key, value) => {
     if (!isObj(value)) return;
+    if (key === "chapterRenderer") {
+      const rawStart = value["timeRangeStartMillis"];
+      const startMs = typeof rawStart === "string" && rawStart !== "" ? Number(rawStart) : rawStart;
+      const title = textOf(value["title"]);
+      if (typeof startMs === "number" && Number.isFinite(startMs) && startMs >= 0 && title) {
+        chapters.push({ "startMs": startMs, "title": title });
+      }
+      return true;
+    }
+    if (key === "macroMarkersListItemRenderer") {
+      const seconds = get(value, "onTap", "watchEndpoint", "startTimeSeconds");
+      const title = textOf(value["title"]);
+      if (typeof seconds === "number" && Number.isFinite(seconds) && seconds >= 0 && title) {
+        chapters.push({ "startMs": Math.round(seconds * 1000), "title": title });
+      }
+      return true;
+    }
     if (key === "videoPrimaryInfoRenderer") {
       const title = textOf(value["title"]);
       if (title !== undefined) out["title"] = title;
+      const date = textOf(value["dateText"]);
+      if (date !== undefined && out["publicationDate"] === undefined) out["publicationDate"] = date;
       return;
     }
     if (key === "segmentedLikeDislikeButtonViewModel") {
@@ -117,10 +144,18 @@ export function videoDetailsOf(root: Record<string, unknown>): WireVideoDetails 
     if (key === "videoDescriptionHeaderRenderer") {
       setHeaderChannel(out, value);
       const publishDate = textOf(value["publishDate"]);
+      if (publishDate !== undefined) out["publicationDate"] = publishDate;
       const facts = value["factoid"];
       if (Array.isArray(facts)) {
         const list: WireFactoid[] = [];
         for (const f of facts) {
+          const upload = get(f, "uploadTimeFactoidRenderer", "factoid", "factoidRenderer");
+          if (upload !== undefined && out["publicationDate"] === undefined) {
+            const display = [textOf(get(upload, "value")), textOf(get(upload, "label"))]
+              .filter(Boolean)
+              .join(" ");
+            if (display !== "") out["publicationDate"] = display;
+          }
           const factoid = factoidOf(f, publishDate);
           if (factoid !== undefined) list.push(factoid);
         }
@@ -171,6 +206,7 @@ export function videoDetailsOf(root: Record<string, unknown>): WireVideoDetails 
     }
     return;
   });
+  if (chapters.length > 0) out["chapters"] = chapters;
   return out;
 }
 

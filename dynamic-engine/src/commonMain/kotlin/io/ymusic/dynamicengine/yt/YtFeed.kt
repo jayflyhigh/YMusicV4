@@ -60,6 +60,7 @@ data class YtFeedItem(
     /** [removeFromPlaylist]'s token: set when YouTube offers removing this video from the playlist
      *  being shown (the viewer's own); null elsewhere. */
     val removeToken: String? = null,
+    val publicationDate: String? = null,
 ) {
     companion object {
         const val KIND_VIDEO = "video"

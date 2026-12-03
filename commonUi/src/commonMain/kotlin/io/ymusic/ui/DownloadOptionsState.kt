@@ -29,7 +29,6 @@ import projectcommon.error.codedError
 
 /** The last picks, so the next download opens where this one left off (for the app session). */
 private object LastDownloadChoice {
-    var audioOnly = true
     var audioFormat = DownloadFormat.M4A
     var audioQuality = AudioQuality.BEST
     var container = DownloadFormat.VIDEO_MP4
@@ -61,7 +60,7 @@ internal class DownloadOptionsState(
     var isLive by mutableStateOf(video.live)
         private set
 
-    var audioOnly by mutableStateOf(LastDownloadChoice.audioOnly)
+    var audioOnly by mutableStateOf(true)
     var audioFormat by mutableStateOf(LastDownloadChoice.audioFormat)
     var audioQuality by mutableStateOf(LastDownloadChoice.audioQuality)
     var container by mutableStateOf(LastDownloadChoice.container)
@@ -152,7 +151,6 @@ internal class DownloadOptionsState(
     }
 
     fun request(): DownloadRequest {
-        LastDownloadChoice.audioOnly = audioOnly
         LastDownloadChoice.audioFormat = audioFormat
         LastDownloadChoice.audioQuality = audioQuality
         LastDownloadChoice.container = container

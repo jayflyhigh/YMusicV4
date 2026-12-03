@@ -177,6 +177,32 @@ class PlayHistoryStore(
         _changes.tryEmit(Unit)
     }
 
+    internal suspend fun listeningTotals(): Pair<Long, List<Pair<String, Long>>> = withContext(io) {
+        driver.executeQuery(
+            null,
+            """
+            SELECT metadata.artist, SUM(history.watch_time)
+            FROM yt_play_history AS history
+            LEFT JOIN yt_video_metadata AS metadata ON metadata.video_id = history.video_id
+            GROUP BY metadata.artist
+            ORDER BY SUM(history.watch_time) DESC
+            """.trimIndent(),
+            { cursor ->
+                var total = 0L
+                val shows = buildList {
+                    while (cursor.next().value) {
+                        val ms = cursor.getLong(1) ?: 0L
+                        total += ms
+                        val name = cursor.getString(0)
+                        if (!name.isNullOrBlank() && size < 5) add(name to ms)
+                    }
+                }
+                QueryResult.Value(total to shows)
+            },
+            0,
+        ).value
+    }
+
     suspend fun youtubeTopChart(limit: Int = retain): List<YtFeedItem> = withContext(io) {
         val ids = queryIds(
             "SELECT video_id FROM yt_play_history ORDER BY watch_time DESC, tracked_at DESC LIMIT ?",

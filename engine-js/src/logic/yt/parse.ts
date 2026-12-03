@@ -68,6 +68,7 @@ function videoItem(r: Record<string, unknown>): WireFeedItem | null {
   setDurationBadge(item, textOf(r["lengthText"]) ?? timeOverlayOf(r["thumbnailOverlays"]));
   const views = textOf(r["viewCountText"]) ?? textOf(r["shortViewCountText"]);
   const published = textOf(r["publishedTimeText"]);
+  if (published !== undefined) item["publicationDate"] = published;
   if (isLiveBadged(r["badges"]) || isLiveOverlay(r["thumbnailOverlays"])) item["live"] = true;
   if (hasMusicOverlay(r["thumbnailOverlays"])) item["musicVideo"] = true;
   setWatchedPercent(item, resumeOverlayOf(r["thumbnailOverlays"]));
@@ -490,6 +491,19 @@ function lockupItem(lv: Record<string, unknown>): WireFeedItem | null {
       line2 = rowText(rows[1]);
     }
     if (kind === "video") {
+      const parts = get(rows[1] ?? rows[0], "metadataParts");
+      if (Array.isArray(parts)) {
+        for (const part of parts) {
+          const text = textOf(get(part, "text"));
+          if (
+            text !== undefined &&
+            (/\bago$/i.test(text) || /^\d{4}-\d{2}-\d{2}$/.test(text) || /[A-Za-z]{3}\s+\d{1,2},\s+\d{4}$/.test(text))
+          ) {
+            item["publicationDate"] = text;
+            break;
+          }
+        }
+      }
       const badge = lockupOwnerBadge(rows);
       if (badge !== undefined) item["ownerBadge"] = badge;
       if (channelId !== undefined) {

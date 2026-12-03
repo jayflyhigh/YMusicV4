@@ -47,6 +47,7 @@ export interface WireFeedItem {
   live?: boolean;
   /** The time-status overlay carried the MUSIC icon — this video is a music video. */
   musicVideo?: boolean;
+  publicationDate?: string;
   /** The signed-in user's watch progress on this video, 1–100 (%); absent = unwatched. */
   watchedPercent?: number;
   /** An auto-generated album playlist (OLAK5uy_…) — the app renders the album mark. */
@@ -257,7 +258,14 @@ export interface WireFactoid {
 }
 
 /** The watch page minus the player (yt/video-details): metadata, description, comments entry. */
+export interface WireChapter {
+  startMs: number;
+  title: string;
+}
+
 export interface WireVideoDetails {
+  publicationDate?: string;
+  chapters?: WireChapter[];
   title?: string;
   channelTitle?: string;
   channelUrl?: string;

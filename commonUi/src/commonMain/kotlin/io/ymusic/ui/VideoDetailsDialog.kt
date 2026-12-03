@@ -374,6 +374,7 @@ internal fun VideoDetailsDialog(
     videoId: String,
     onOpenChannel: (url: String, title: String) -> Unit,
     onDismiss: () -> Unit,
+    expandDescription: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
     val state = remember(videoId) { VideoDetailsState(graph, scope, videoId, graph.logger) }
@@ -390,7 +391,7 @@ internal fun VideoDetailsDialog(
         maxWidth = 720.dp,
         dismissOnClickOutside = false,
     ) {
-        VideoDetailsContent(state, listState, onOpenChannel, Modifier.fillMaxWidth())
+        VideoDetailsContent(state, listState, onOpenChannel, Modifier.fillMaxWidth(), expandDescription)
     }
 }
 
@@ -400,6 +401,7 @@ private fun VideoDetailsContent(
     listState: LazyListState,
     onOpenChannel: (url: String, title: String) -> Unit,
     modifier: Modifier,
+    expandDescription: Boolean,
 ) {
     val details = state.details
     val snackbar = LocalSnackbar.current
@@ -424,7 +426,7 @@ private fun VideoDetailsContent(
     state.comments.focus.Settle(state.comments.loading, state.comments.comments.size, controlShown = state.comments.errorCode != null)
     LazyColumn(modifier, state = listState) {
         when {
-            details != null -> item("details") { DetailsHeader(state, details, onOpenChannel) }
+            details != null -> item("details") { DetailsHeader(state, details, onOpenChannel, expandDescription) }
             state.detailsErrorCode != null -> item("error") {
                 ErrorState(state.detailsErrorCode!!, Modifier.fillMaxWidth().heightIn(min = 240.dp)) { state.load() }
             }
@@ -435,13 +437,21 @@ private fun VideoDetailsContent(
 }
 
 @Composable
-private fun DetailsHeader(state: VideoDetailsState, details: YtVideoDetails, onOpenChannel: (url: String, title: String) -> Unit) {
+private fun DetailsHeader(
+    state: VideoDetailsState,
+    details: YtVideoDetails,
+    onOpenChannel: (url: String, title: String) -> Unit,
+    expandDescription: Boolean,
+) {
     Column(
         Modifier.fillMaxWidth().padding(horizontal = DesignSpacing.Space16, vertical = DesignSpacing.Space8),
         verticalArrangement = Arrangement.spacedBy(DesignSpacing.Space16),
     ) {
         details.title?.let {
             Text(it, style = androidx.compose.ui.text.TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = DesignColors.InkStrong))
+        }
+        details.publicationDate?.takeIf { date -> date.isNotBlank() && details.factoids.none { it.value == date } }?.let {
+            Text(it, style = androidx.compose.ui.text.TextStyle(fontSize = 13.sp, color = DesignColors.InkSecondary))
         }
         if (details.factoids.isNotEmpty()) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space8)) {
@@ -494,7 +504,7 @@ private fun DetailsHeader(state: VideoDetailsState, details: YtVideoDetails, onO
             RatingPill(state, details)
             LocalShareYoutube.current?.let { share -> SharePill { share(YtFeedItem.KIND_VIDEO, state.videoId) } }
         }
-        details.description?.takeIf { it.isNotBlank() }?.let { Description(it) }
+        details.description?.takeIf { it.isNotBlank() }?.let { Description(it, initiallyExpanded = expandDescription) }
         HorizontalDivider(color = DesignColors.Divider)
     }
 }
@@ -558,8 +568,8 @@ private fun SharePill(onClick: () -> Unit) {
 }
 
 @Composable
-private fun Description(text: String) {
-    var expanded by remember(text) { mutableStateOf(false) }
+private fun Description(text: String, initiallyExpanded: Boolean) {
+    var expanded by remember(text, initiallyExpanded) { mutableStateOf(initiallyExpanded) }
     var overflows by remember(text) { mutableStateOf(false) }
     Column(
         Modifier

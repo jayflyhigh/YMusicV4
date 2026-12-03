@@ -38,6 +38,8 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -86,6 +88,7 @@ import io.ymusic.ui.resources.badge_live
 import io.ymusic.ui.resources.cd_collapse
 import io.ymusic.ui.resources.cd_expand
 import io.ymusic.ui.resources.cd_more
+import io.ymusic.ui.resources.cd_play
 import io.ymusic.ui.resources.cd_view_all
 import io.ymusic.ui.resources.chart_top_music_videos
 import io.ymusic.ui.resources.chart_top_music_videos_daily
@@ -300,6 +303,57 @@ fun FeedListItem(
     }
 }
 
+@Composable
+internal fun PodcastEpisodeCard(
+    item: YtFeedItem,
+    actions: ItemActions,
+    onPlay: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val progress = item.watchedPercent?.coerceIn(0, 100) ?: 0
+    val metadata = listOfNotNull(item.publicationDate, item.duration).distinct().joinToString(" · ")
+    Column(
+        modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .background(colors.surfaceContainer)
+            .clickable(role = Role.Button, onClick = onPlay)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
+            RectThumb(item, width = 120.dp, height = 88.dp, Modifier.clearAndSetSemantics {})
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                (item.channelTitle ?: item.subtitleLine1)?.let {
+                    Text(it, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+                }
+                Text(item.title, style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
+                if (metadata.isNotEmpty()) {
+                    Text(metadata, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    LinearProgressIndicator(
+                        progress = { progress / 100f },
+                        modifier = Modifier.weight(1f).padding(end = 6.dp),
+                    )
+                    Text("$progress%", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                }
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                ActionIcon(
+                    Icons.Default.PlayArrow,
+                    stringResource(Res.string.cd_play),
+                    modifier = Modifier.clip(CircleShape).background(colors.primaryContainer),
+                    hitSize = 48.dp,
+                    tint = colors.onPrimaryContainer,
+                    onClick = onPlay,
+                )
+                if (actions.entries.isNotEmpty()) MoreMenu(actions, Modifier, inFocusableItem = true)
+            }
+        }
+    }
+}
+
 /** video / playlist — grid card: 16:9 thumb + title/sub row with the ⋮ beside the title. */
 @Composable
 fun FeedGridCard(
@@ -308,9 +362,10 @@ fun FeedGridCard(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     inset: Dp = GRID_CARD_INSET,
+    podcastArt: Boolean = false,
 ) {
     if (item.kind == YtFeedItem.KIND_CHANNEL) {
-        ChannelGridCard(item, actions, onClick, modifier, inset)
+        ChannelGridCard(item, actions, onClick, modifier, inset, podcastArt)
         return
     }
     // clip → clickable → padding: the hover/ripple gets rounded corners and a breathing inset
@@ -387,34 +442,39 @@ private fun ChannelGridCard(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     inset: Dp = GRID_CARD_INSET,
+    podcastArt: Boolean = false,
 ) {
-    Box(
-        modifier
-            .clip(RoundedCornerShape(12.dp))
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier.padding(inset)
+            .clip(RoundedCornerShape(if (podcastArt) 22.dp else 12.dp))
+            .then(if (podcastArt) Modifier.background(colors.surfaceContainer) else Modifier)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .a11yRowLabel(feedItemLabel(item))
-            .padding(inset),
+            .a11yRowLabel(feedItemLabel(item)),
+        horizontalAlignment = if (podcastArt) Alignment.Start else Alignment.CenterHorizontally,
     ) {
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            CircleThumb(item, 76.dp, Modifier.clearAndSetSemantics {})
-            Text(
-                item.title,
-                style = GridTitleStyle,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 8.dp).clearAndSetSemantics {},
-            )
-            item.subtitleLine1?.let {
-                Text(
-                    it,
-                    style = GridSubStyle,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 4.dp).clearAndSetSemantics {},
-                )
+        if (podcastArt) {
+            Box(Modifier.fillMaxWidth().aspectRatio(1f).padding(4.dp).clip(RoundedCornerShape(18.dp))) {
+                ThumbImage(item.thumbs, RoundedCornerShape(18.dp)) { ThumbPlaceholder(Icons.Outlined.Person, 32.dp) }
             }
+        } else {
+            CircleThumb(item, 76.dp, Modifier.clearAndSetSemantics {})
         }
-        if (actions.entries.isNotEmpty()) MoreMenu(actions, Modifier.align(Alignment.TopEnd), inFocusableItem = onClick != null)
+        Row(Modifier.fillMaxWidth().padding(start = 10.dp, end = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
+                Text(
+                    item.title,
+                    style = GridTitleStyle.copy(fontWeight = if (podcastArt) FontWeight.Bold else GridTitleStyle.fontWeight),
+                    maxLines = if (podcastArt) 2 else 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.clearAndSetSemantics {},
+                )
+                item.subtitleLine1?.let {
+                    Text(it, style = GridSubStyle, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics {})
+                }
+            }
+            if (actions.entries.isNotEmpty()) MoreMenu(actions, Modifier, inFocusableItem = onClick != null)
+        }
     }
 }
 

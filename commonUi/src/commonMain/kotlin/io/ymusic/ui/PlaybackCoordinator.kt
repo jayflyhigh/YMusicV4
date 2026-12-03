@@ -23,6 +23,7 @@ import kmpcommon.uri.Uri
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -31,7 +32,9 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import projectcommon.error.TechnicalException
+import projectcommon.error.runSuspendCatching
 import kotlin.time.TimeSource
 
 /**
@@ -130,7 +133,17 @@ class PlaybackCoordinator(
                                 !prepared.ended &&
                                 item != null
                             if (!playing) {
+                                val completed = if (prepared?.ended == true) downloadable(trackingItem) else null
                                 flush()
+                                if (completed != null) {
+                                    try {
+                                        graph.localPodcasts.finish(completed)
+                                    } catch (c: kotlinx.coroutines.CancellationException) {
+                                        throw c
+                                    } catch (e: Exception) {
+                                        log?.log(Logger.Level.WARN, "marking completed episode failed", e)
+                                    }
+                                }
                             } else if (item != trackingItem) {
                                 flush()
                                 trackingItem = item
@@ -160,8 +173,31 @@ class PlaybackCoordinator(
         )
     }
 
+    private var pendingEpisode: Job? = null
     private var lastRequest: QueueRequest? = null
     private var lastRequestQueueId: String? = null
+
+    fun playEpisode(video: YtFeedItem) {
+        pendingEpisode?.cancel()
+        val queue = player.queue.value
+        pendingEpisode = scope.launch(Dispatchers.Main) {
+            val positionMs = runSuspendCatching {
+                withTimeoutOrNull(250L) { playHistory?.playAgain?.episodePosition(video.id) } ?: 0L
+            }.onFailure { log?.log(Logger.Level.WARN, "episode resume lookup failed", it) }
+                .getOrDefault(0L)
+            pendingEpisode = null
+            val current = player.queue.value
+            // Resolving the current episode's title/artwork during the lookup must not cancel a tap.
+            if (current.queueId != queue.queueId || current.currentIndex != queue.currentIndex ||
+                itemId(current.currentItem) != itemId(queue.currentItem)
+            ) return@launch
+            val items = listOf(video.toYtMedia())
+            startOnce(queueRequest(QueueOrigin.Single, items, 0, null)) {
+                player.setQueue(items, origin = QueueOrigin.Single, startPositionMs = positionMs)
+            }
+            graph.pip.nowPlayingOpen.value = true
+        }
+    }
 
     /** Play [video] now with its radio (a YouTube Mix) as the rest of the queue, loading as it plays;
      *  its related videos when YouTube has no radio for it. */
@@ -292,6 +328,8 @@ class PlaybackCoordinator(
      * item, a different item or a queue replaced since all start again.
      */
     private inline fun startOnce(request: QueueRequest, start: () -> Unit) {
+        pendingEpisode?.cancel()
+        pendingEpisode = null
         // A TV goes straight to the full-screen video, as TV apps do.
         if (platformIsTelevision) {
             graph.nowPlayingQueueShown.value = false
@@ -323,6 +361,16 @@ class PlaybackCoordinator(
     /** Append [songs], in order, to the end of the queue. */
     fun queueLocalLast(songs: List<MediaStoreItem>) {
         player.add(songs.map { it.toLocalMedia() })
+    }
+
+    internal fun queueEpisodeNext(episode: YtFeedItem) {
+        val queue = player.queue.value
+        if (queue.currentItem == null) {
+            // Give the mini-player a current episode so an initially empty queue is accessible.
+            player.setQueue(listOf(episode.toYtMedia()) + queue.items, playWhenReady = false, origin = QueueOrigin.Single)
+        } else {
+            playNext(episode)
+        }
     }
 
     fun playNext(video: YtFeedItem) {

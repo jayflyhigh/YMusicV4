@@ -292,6 +292,7 @@ class AppGraph(
     )
 
     /** Sign-in state, one per process; probes the login on first use. */
+    internal val localPodcasts by lazy { LocalPodcasts(settings) }
     internal val account by lazy { AccountController(this, processScope) }
 
     /** Library scans, one per process so a scan outlives the screen and the activity that started it. */

@@ -89,6 +89,8 @@ fun SlimSeekBar(
     skipFractions: List<Pair<Float, Float>> = emptyList(),
     skipColor: Color = DefaultSkipSegmentColor,
     a11y: SliderA11y? = null,
+    chapterFractions: List<Float> = emptyList(),
+    chapterMarkerColor: Color = DesignColors.InkStrong,
 ) {
     var widthPx by remember { mutableStateOf(0) }
     var dragging by remember { mutableStateOf<Float?>(null) }
@@ -166,6 +168,11 @@ fun SlimSeekBar(
                                 size = Size(right - left, size.height),
                             )
                         }
+                    }
+                    for (chapter in chapterFractions) {
+                        val fraction = if (rtl) 1f - chapter else chapter
+                        val x = size.width * fraction
+                        drawLine(chapterMarkerColor, Offset(x, 0f), Offset(x, size.height), strokeWidth = 2.dp.toPx())
                     }
                 },
         ) {
