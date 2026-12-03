@@ -267,7 +267,7 @@
     <string name="settings_show_fps_hint">Приказује број слика у секунди преко видеа у „Сада се пушта“. Мерење стаје при паузи или када напустите тај екран.</string>
     <string name="settings_licenses">Лиценце отвореног кода</string>
     <string name="settings_terms">Услови и приватност</string>
-    <string name="settings_licenses_intro">YMusic је отвореног кода под лиценцом GNU GPL v3.0. Обухвата следеће компоненте:</string>
+    <string name="settings_licenses_intro">PodcastPipe је отвореног кода под лиценцом GNU GPL v3.0. Обухвата следеће компоненте:</string>
 
     <!-- Feedback -->
     <string name="feedback_intro">Реците нам шта је пошло наопако или шта бисте волели да видите, на GitHub-у или имејлом. Приложите своје анонимне податке испод да бисмо пронашли ваше логове и одговорили.</string>
@@ -283,7 +283,7 @@
     <string name="feedback_github_hint">Јавно. Најбоље за грешке и идеје — други могу да прате и допуњују.</string>
     <string name="feedback_email_title">Пошаљи имејл на %1$s</string>
     <string name="feedback_email_hint">Приватно. Најбоље за питања о налогу или лична питања.</string>
-    <string name="feedback_email_subject">Повратне информације за YMusic</string>
+    <string name="feedback_email_subject">Повратне информације за PodcastPipe</string>
     <string name="feedback_prefilled_note">Обе опције се отварају са већ попуњеним подацима. Ако недостају, налепите их — без њих не можемо да помогнемо.</string>
     <string name="feedback_reports_off_title">Анонимни извештаји су искључени</string>
     <string name="feedback_reports_off_message">Да бисмо истражили проблем, потребни су нам логови ове апликације. Додирните Настави и YMusic ће поново укључити анонимне извештаје и послати логове.</string>
@@ -344,7 +344,7 @@
 
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">Пријавите се преко YouTube-а</string>
-    <string name="signin_preface_subtitle">и добијте све YouTube функције у YMusic-у</string>
+    <string name="signin_preface_subtitle">и добијте све YouTube функције у PodcastPipe-у</string>
     <string name="signin_enables">Пријављивање омогућава:</string>
     <string name="signin_feature_home">Персонализовани YouTube почетни фид</string>
     <string name="signin_feature_subscriptions">Фид праћених канала</string>
@@ -710,4 +710,33 @@
     <string name="downloads_cancel_selected_message">Досад преузети садржај биће избрисан.</string>
     <string name="downloads_cancel_selected_keep">Задржи</string>
     <string name="data_dir_unusable">YMusic не може да отвори своју фасциклу са подацима, %1$s. Проверите да ли је то фасцикла у коју можете да уписујете, па поново отворите YMusic. (%2$s)</string>
+    <string name="section_podcasts">Podcasts</string>
+    <string name="section_episodes">Episodes</string>
+    <string name="section_profile">Profile</string>
+    <string name="podcast_video">Video</string>
+    <string name="podcast_forward_seconds">Forward %1$d seconds</string>
+    <string name="podcast_rewind_seconds">Rewind %1$d seconds</string>
+    <string name="podcast_starred">Starred</string>
+    <string name="podcast_listen_later">Listen Later</string>
+    <string name="podcast_finished">Finished</string>
+    <string name="podcast_unplayed">Unplayed</string>
+    <string name="podcast_in_progress">In Progress</string>
+    <string name="podcast_listening_stats">Listening statistics</string>
+    <string name="podcast_listening_minutes">Listening time in minutes: %1$d</string>
+    <string name="podcast_marked_finished">Episodes marked finished: %1$d</string>
+    <string name="podcast_grid">Grid</string>
+    <string name="podcast_list">List</string>
+    <string name="podcast_pin">Pinned</string>
+    <string name="podcast_search_followed">Search followed podcasts</string>
+    <string name="podcast_account">YouTube account</string>
+    <string name="podcast_listening_history">Listening history</string>
+    <string name="podcast_chapters">Chapters</string>
+    <string name="podcast_previous_chapter">Previous chapter</string>
+    <string name="podcast_next_chapter">Next chapter</string>
+    <string name="podcast_channel_shuffle">Shuffle channel</string>
+    <string name="podcast_channel_years">Shuffle by year</string>
+    <string name="podcast_channel_loading">Looking up upload years…</string>
+    <string name="podcast_channel_empty">No channel videos available to shuffle</string>
+    <string name="podcast_channel_years_missing">No upload years are available</string>
+    <string name="podcast_archived">Архивирано</string>
 </resources>

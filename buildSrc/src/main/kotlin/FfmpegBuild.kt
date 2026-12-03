@@ -27,7 +27,16 @@ import java.io.File
  */
 object FfmpegBuild {
     /** The ABIs the apk and the device tests ship; every Android native (quickjs, mse, ffmpeg) is built for each. */
-    val ANDROID_ABIS = listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+    private val ANDROID_ABIS = listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+
+    fun androidAbis(project: Project): List<String> {
+        val requested = project.providers.gradleProperty("podcastpipe.androidAbis").orNull ?: return ANDROID_ABIS
+        val abis = requested.split(',').map(String::trim).distinct()
+        require(abis.all { it in ANDROID_ABIS }) {
+            "podcastpipe.androidAbis must contain Android ABIs from ${ANDROID_ABIS.joinToString()}"
+        }
+        return abis
+    }
 
     fun root(project: Project): File = project.rootProject.projectDir.parentFile.resolve("ffmpeg-build")
 

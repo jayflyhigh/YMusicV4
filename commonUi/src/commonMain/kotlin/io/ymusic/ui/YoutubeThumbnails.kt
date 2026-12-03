@@ -67,7 +67,7 @@ internal fun thumbRequestSources(thumbs: List<YtThumb>): Pair<String, List<Image
  * it names — offers every view its fit. Null for any other url.
  */
 internal fun googleArtSources(url: String): Pair<String, List<ImageSource>>? {
-    val match = GOOGLE_SIZED_ART.find(url) ?: return null
+    val match = GOOGLE_SIZED_ART.find(url) ?: return googleSquareArtSources(url)
     val (prefix, width, middle, height, rest) = match.destructured
     val w = width.toIntOrNull()?.takeIf { it > 0 } ?: return null
     val h = height.toIntOrNull()?.takeIf { it > 0 } ?: return null
@@ -77,6 +77,18 @@ internal fun googleArtSources(url: String): Pair<String, List<ImageSource>>? {
     }
     return "$prefix$middle$rest" to sources
 }
+
+/** Channel avatars often use the square =sNN sizing form, including in subscription feeds. */
+private fun googleSquareArtSources(url: String): Pair<String, List<ImageSource>>? {
+    val match = GOOGLE_SQUARE_ART.matchEntire(url) ?: return null
+    val (prefix, originalSize, suffix) = match.destructured
+    val sizes = (GOOGLE_ART_SIZES + listOfNotNull(originalSize.toIntOrNull())).filter { it > 0 }.distinct().sorted()
+    return "${prefix}square$suffix" to sizes.map { size ->
+        ImageSource("$prefix$size$suffix", size, size)
+    }
+}
+
+private val GOOGLE_SQUARE_ART = Regex("""^(https?://[^/]+\.(?:googleusercontent|ggpht)\.com/[^=]+=s)(\d+)([^?]*(?:\?.*)?)$""")
 
 private val GOOGLE_ART_SIZES = listOf(120, 240, 480, 720)
 

@@ -257,7 +257,7 @@ kotlin.sourceSets.getByName("jvmMain").resources.srcDir(files(jvmJniResourcesDir
 // ---------------------------------------------------------------------------------------------
 // Android JNI: build libquickjsjni.so per ABI with the NDK and stage into androidMain/jniLibs.
 // ---------------------------------------------------------------------------------------------
-val androidAbis = FfmpegBuild.ANDROID_ABIS
+val androidAbis = FfmpegBuild.androidAbis(project)
 // ANDROID_NDK_ROOT pins the NDK (CI matches the one its ffmpeg packs were built with); otherwise the
 // newest NDK installed in the SDK.
 val ndkDir: File? = System.getenv("ANDROID_NDK_ROOT")?.let(::File)?.takeIf { it.isDirectory } ?: run {
@@ -268,6 +268,7 @@ val ndkDir: File? = System.getenv("ANDROID_NDK_ROOT")?.let(::File)?.takeIf { it.
 }
 
 val stageAndroidJni by tasks.registering {
+    inputs.property("androidAbis", androidAbis)
     // Staged into the library jniLibs (for consumers) and the device-test jniLibs (for our emulator run).
     val jniLibsDirs = listOf(
         projectDir.resolve("src/androidMain/jniLibs"),

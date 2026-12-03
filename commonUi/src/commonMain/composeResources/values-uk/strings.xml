@@ -325,7 +325,7 @@
     <string name="settings_versions_app">Застосунок v%1$s/%2$s</string>
     <string name="settings_versions_engine">EngineJs %1$s</string>
     <string name="settings_versions_player">PlayerJs %1$s</string>
-    <string name="settings_licenses_intro">YMusic — відкрите ПЗ за ліцензією GNU GPL v3.0. Воно містить такі компоненти:</string>
+    <string name="settings_licenses_intro">PodcastPipe — відкрите ПЗ за ліцензією GNU GPL v3.0. Воно містить такі компоненти:</string>
     <string name="feedback_intro">Розкажіть, що пішло не так або що ви хотіли б бачити, на GitHub чи поштою. Додайте свої анонімні дані нижче, щоб ми знайшли ваші логи й відповіли.</string>
     <string name="feedback_info_title">Анонімні дані</string>
     <string name="feedback_copy">Копіювати</string>
@@ -339,7 +339,7 @@
     <string name="feedback_github_hint">Публічно. Найкраще для помилок та ідей — інші зможуть стежити й доповнювати.</string>
     <string name="feedback_email_title">Написати на %1$s</string>
     <string name="feedback_email_hint">Приватно. Найкраще для питань щодо облікового запису чи особистих питань.</string>
-    <string name="feedback_email_subject">Відгук про YMusic</string>
+    <string name="feedback_email_subject">Відгук про PodcastPipe</string>
     <string name="feedback_prefilled_note">Обидва варіанти відкриваються з уже заповненими даними. Якщо їх немає, вставте їх — без них ми не зможемо допомогти.</string>
     <string name="feedback_reports_off_title">Анонімні звіти вимкнено</string>
     <string name="feedback_reports_off_message">Щоб розібратися з проблемою, нам потрібні логи цього застосунку. Торкніться «Продовжити», і YMusic знову ввімкне анонімні звіти та надішле логи.</string>
@@ -397,7 +397,7 @@
     <string name="cd_drag_to_reorder">Перетягніть, щоб змінити порядок</string>
     <string name="cd_send">Надіслати</string>
     <string name="cd_vote">Проголосувати</string>
-    <string name="cd_open_app">Відкрити YMusic</string>
+    <string name="cd_open_app">Відкрити PodcastPipe</string>
     <string name="cd_stop_dismiss">Зупинити й закрити</string>
     <string name="mini_player_nothing_playing">Нічого не відтворюється</string>
     <string name="folder_picker_title">Виберіть музичну папку</string>
@@ -409,7 +409,7 @@
 
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">Увійти через YouTube</string>
-    <string name="signin_preface_subtitle">і отримати всі функції YouTube у YMusic</string>
+    <string name="signin_preface_subtitle">і отримати всі функції YouTube у PodcastPipe</string>
     <string name="signin_enables">Після входу доступні:</string>
     <string name="signin_feature_home">Персональна головна стрічка YouTube</string>
     <string name="signin_feature_subscriptions">Стрічка підписок</string>
@@ -732,7 +732,7 @@
     <string name="cookie_unlock_sign_out_hint">Видаляє цей збережений вхід.</string>
     <string name="cookie_unlock_sign_out_title">Вийти?</string>
     <string name="cookie_unlock_sign_out_body">Це видалить збережені дані для входу з цього комп’ютера. Щоб увійти знову, відскануйте QR-код за допомогою застосунку YMusic.</string>
-    <string name="link_unsupported">YMusic не може відкрити це посилання</string>
+    <string name="link_unsupported">PodcastPipe не може відкрити це посилання</string>
     <string name="link_open_failed">Не вдається відкрити: %1$s</string>
     <string name="link_queued_next">Буде відтворено наступним</string>
     <string name="link_queued_last">Додано в кінець черги</string>
@@ -879,4 +879,33 @@
     <string name="downloads_cancel_selected_message">Уже завантажені дані буде видалено.</string>
     <string name="downloads_cancel_selected_keep">Залишити</string>
     <string name="data_dir_unusable">YMusic не вдається відкрити свою папку з даними %1$s. Переконайтеся, що це папка, у яку можна записувати, і знову відкрийте YMusic. (%2$s)</string>
+    <string name="section_podcasts">Podcasts</string>
+    <string name="section_episodes">Episodes</string>
+    <string name="section_profile">Profile</string>
+    <string name="podcast_video">Video</string>
+    <string name="podcast_forward_seconds">Forward %1$d seconds</string>
+    <string name="podcast_rewind_seconds">Rewind %1$d seconds</string>
+    <string name="podcast_starred">Starred</string>
+    <string name="podcast_listen_later">Listen Later</string>
+    <string name="podcast_finished">Finished</string>
+    <string name="podcast_unplayed">Unplayed</string>
+    <string name="podcast_in_progress">In Progress</string>
+    <string name="podcast_listening_stats">Listening statistics</string>
+    <string name="podcast_listening_minutes">Listening time in minutes: %1$d</string>
+    <string name="podcast_marked_finished">Episodes marked finished: %1$d</string>
+    <string name="podcast_grid">Grid</string>
+    <string name="podcast_list">List</string>
+    <string name="podcast_pin">Pinned</string>
+    <string name="podcast_search_followed">Search followed podcasts</string>
+    <string name="podcast_account">YouTube account</string>
+    <string name="podcast_listening_history">Listening history</string>
+    <string name="podcast_chapters">Chapters</string>
+    <string name="podcast_previous_chapter">Previous chapter</string>
+    <string name="podcast_next_chapter">Next chapter</string>
+    <string name="podcast_channel_shuffle">Shuffle channel</string>
+    <string name="podcast_channel_years">Shuffle by year</string>
+    <string name="podcast_channel_loading">Looking up upload years…</string>
+    <string name="podcast_channel_empty">No channel videos available to shuffle</string>
+    <string name="podcast_channel_years_missing">No upload years are available</string>
+    <string name="podcast_archived">Архівовані</string>
 </resources>

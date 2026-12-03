@@ -2,6 +2,8 @@ package io.ymusic.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -54,6 +56,7 @@ import androidx.compose.material.icons.filled.FitScreen
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.GpsFixed
+import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Pause
@@ -65,8 +68,10 @@ import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.StayCurrentLandscape
 import androidx.compose.material.icons.filled.StayCurrentPortrait
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.outlined.ClosedCaptionOff
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Equalizer
@@ -81,10 +86,15 @@ import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
@@ -104,6 +114,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -119,6 +130,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
@@ -148,7 +160,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.ymusic.dynamicengine.yt.YtChapter
 import io.ymusic.dynamicengine.yt.YtFeedItem
+import io.ymusic.dynamicengine.yt.YtVideoDetails
+import io.ymusic.dynamicengine.yt.extractVideoDetails
 import io.ymusic.mediastore.model.MediaStoreItem
 import io.ymusic.player.LoopMode
 import io.ymusic.player.PlayableItem
@@ -182,7 +197,6 @@ import io.ymusic.ui.resources.cd_download
 import io.ymusic.ui.resources.cd_exit_fullscreen
 import io.ymusic.ui.resources.cd_fill_video
 import io.ymusic.ui.resources.cd_fit_video
-import io.ymusic.ui.resources.cd_forward10
 import io.ymusic.ui.resources.cd_fullscreen
 import io.ymusic.ui.resources.cd_hide_queue
 import io.ymusic.ui.resources.cd_more
@@ -193,12 +207,13 @@ import io.ymusic.ui.resources.cd_previous
 import io.ymusic.ui.resources.cd_repeat_all
 import io.ymusic.ui.resources.cd_repeat_off
 import io.ymusic.ui.resources.cd_repeat_one
-import io.ymusic.ui.resources.cd_rewind10
 import io.ymusic.ui.resources.cd_screen_rotation
 import io.ymusic.ui.resources.cd_scroll_to_now_playing
 import io.ymusic.ui.resources.cd_share
 import io.ymusic.ui.resources.cd_show_queue
 import io.ymusic.ui.resources.cd_shuffle
+import io.ymusic.ui.resources.dialog_save
+import io.ymusic.ui.resources.download_audio_language
 import io.ymusic.ui.resources.download_audio_track
 import io.ymusic.ui.resources.download_quality
 import io.ymusic.ui.resources.error_captcha
@@ -224,6 +239,9 @@ import io.ymusic.ui.resources.playback_retry_later
 import io.ymusic.ui.resources.playback_sign_in_required
 import io.ymusic.ui.resources.playback_unavailable
 import io.ymusic.ui.resources.playback_video_unsupported
+import io.ymusic.ui.resources.podcast_forward_seconds
+import io.ymusic.ui.resources.podcast_rewind_seconds
+import io.ymusic.ui.resources.podcast_video
 import io.ymusic.ui.resources.queue_end
 import io.ymusic.ui.resources.queue_load_failed
 import io.ymusic.ui.resources.queue_load_more
@@ -237,12 +255,15 @@ import io.ymusic.ui.resources.rotation_lock_landscape
 import io.ymusic.ui.resources.rotation_lock_portrait
 import io.ymusic.ui.resources.signin_button
 import io.ymusic.ui.resources.sound_eq
+import io.ymusic.ui.resources.sound_speed
 import io.ymusic.ui.resources.sponsor_block_excluded
 import io.ymusic.ui.resources.sponsor_block_included
 import io.ymusic.ui.resources.up_next
+import io.ymusic.ui.resources.video_details
 import io.ymusic.ui.resources.video_quality_auto
 import io.ymusic.ui.resources.yt_playlist_queue_empty
 import io.ymusic.ui.sponsorblock.SponsorBlockState
+import kmpcommon.log.Logger
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -251,6 +272,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.Playability
 import projectcommon.error.errorCode
+import projectcommon.error.runSuspendCatching
 import kotlin.math.roundToInt
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -268,28 +290,7 @@ internal fun formatMillis(ms: Long): String {
     }
 }
 
-/** True when the portrait title/seek/transport block (list item 0) has left the viewport. */
-private fun inlineControlsOffscreen(listState: LazyListState): Boolean {
-    val visible = listState.layoutInfo.visibleItemsInfo
-    if (visible.isEmpty()) return false
-    if (listState.firstVisibleItemIndex >= 1) return true
-    val item0 = visible.find { it.index == 0 }
-    return item0 == null || item0.offset + item0.size <= 0
-}
-
-/** True when list item 0 is taller than the list itself: in a window this short the inline transport never shows whole. */
-private fun inlineControlsClipped(listState: LazyListState): Boolean {
-    val layoutInfo = listState.layoutInfo
-    val item0 = layoutInfo.visibleItemsInfo.find { it.index == 0 } ?: return false
-    return item0.size > layoutInfo.viewportEndOffset - layoutInfo.viewportStartOffset
-}
-
-/**
- * The docked mini-player (design/final/library.html `.mini`): tap to expand to Now Playing.
- *
- * [surface] is the shared video container, kept mounted under the cover so playback goes on while Now Playing is
- * closed.
- */
+/** Compact playback controls above the bottom navigation. */
 @Composable
 fun MiniPlayer(
     coordinator: PlaybackCoordinator,
@@ -301,72 +302,44 @@ fun MiniPlayer(
     val progress by coordinator.player.progress.collectAsStateWithLifecycle()
     val queue by coordinator.player.queue.collectAsStateWithLifecycle()
     val item = queue.currentItem ?: return
-
-    val density = LocalDensity.current
-    var colH by remember { mutableIntStateOf(0) }
-    val tileH = with(density) { if (colH > 0) colH.toDp() else 48.dp }
     SwipeDownDismissBox(
         onDismiss = {
             coordinator.player.stop()
             coordinator.player.clearQueue()
         },
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
         commitFractionOfHeight = 1f / 3f,
         restingShadow = true,
+        onSwipeUp = onExpand,
         enabled = platformUsesTouch && !desktopLayoutHole,
     ) {
+        val colors = MaterialTheme.colorScheme
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onExpand),
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
+                .background(colors.primaryContainer).clickable(onClick = onExpand).padding(6.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            MiniArtTile(coordinator, item, surface, onExpand, Modifier.height(tileH).aspectRatio(16f / 9f), coverOnly = true)
-            Column(
-                Modifier.weight(1f)
-                    .background(DesignColors.SurfaceDim)
-                    .onSizeChanged { colH = it.height },
-            ) {
-                MiniProgress({ progress }, Modifier.fillMaxWidth().height(4.dp))
-                Row(
-                    Modifier.fillMaxWidth().padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            item.displayTitle,
-                            style = TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.Ink),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        artistText(item, status)?.let {
-                            Text(
-                                it,
-                                style = TextStyle(fontSize = 11.sp, color = DesignColors.InkSecondary),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                    IconButton(
-                        onClick = { coordinator.player.togglePlay() },
-                        modifier = Modifier.a11yActionLabel(
-                            stringResource(if (status.showsPause()) Res.string.cd_pause else Res.string.cd_play),
-                        ),
-                    ) {
-                        Icon(
-                            if (status.showsPause()) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            null,
-                            tint = DesignColors.InkMuted,
-                        )
-                    }
-                    IconButton(
-                        onClick = { coordinator.player.skipNext() },
-                        modifier = Modifier.a11yActionLabel(stringResource(Res.string.cd_next)),
-                    ) {
-                        Icon(Icons.Default.SkipNext, null, tint = DesignColors.InkMuted)
-                    }
+            MiniArtTile(coordinator, item, surface, onExpand, Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)), coverOnly = true)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    item.displayTitle,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.onPrimaryContainer,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                artistText(item, status)?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onPrimaryContainer, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
+                MiniProgress({ progress }, Modifier.fillMaxWidth().padding(top = 2.dp).height(4.dp))
+            }
+            IconButton(onClick = { coordinator.player.togglePlay() }) {
+                Icon(
+                    if (status.showsPause()) Icons.Default.Pause else Icons.Default.PlayArrow,
+                    stringResource(if (status.showsPause()) Res.string.cd_pause else Res.string.cd_play),
+                    tint = colors.onPrimaryContainer,
+                )
             }
         }
     }
@@ -431,6 +404,8 @@ internal fun MiniProgress(progress: () -> Progress, modifier: Modifier = Modifie
  */
 private val LocalOpenChannel = staticCompositionLocalOf<(url: String, title: String) -> Unit> { { _, _ -> } }
 
+internal val LocalPlayingVideoDetails = staticCompositionLocalOf<Pair<String, YtVideoDetails>?> { null }
+
 private val LocalOpenLogin = staticCompositionLocalOf<() -> Unit> { {} }
 
 @Composable
@@ -441,6 +416,7 @@ fun NowPlayingScreen(
     onPeek: (Float) -> Unit = {},
     onOpenChannel: (url: String, title: String) -> Unit = { _, _ -> },
     onLogin: () -> Unit = {},
+    bottomNavigation: (@Composable () -> Unit)? = null,
 ) {
     var fullscreen by remember { mutableStateOf(graph.pip.fullscreenRequested.value) }
     val fullscreenRequested by graph.pip.fullscreenRequested.collectAsStateWithLifecycle()
@@ -459,6 +435,16 @@ fun NowPlayingScreen(
         onDispose {
             graph.pip.videoFullscreen.value = false
             graph.videoFillScreen.value = false
+        }
+    }
+    val queue by coordinator.player.queue.collectAsStateWithLifecycle()
+    val videoId = queue.currentItem?.videoId
+    val metadata by produceState<Pair<String, YtVideoDetails>?>(null, graph, videoId) {
+        value = null
+        if (videoId != null) {
+            runSuspendCatching { graph.engines.extractVideoDetails(videoId) }
+                .onSuccess { value = videoId to it }
+                .onFailure { graph.logger?.log(Logger.Level.WARN, "playing video details unavailable", it) }
         }
     }
     val status by coordinator.player.status.collectAsStateWithLifecycle()
@@ -507,7 +493,12 @@ fun NowPlayingScreen(
                     coordinator,
                     onClose,
                     onFullscreen = { fullscreen = true },
-                    videoHeight = if (wide) minOf(maxWidth * 9f / 16f, maxHeight * WideStackedVideoShare) else null,
+                    bottomNavigation = if (wide) null else bottomNavigation,
+                    videoHeight = if (wide) minOf(maxWidth * 9f / 16f, maxHeight * WideStackedVideoShare)
+                    else if (bottomNavigation != null) minOf(
+                        (maxWidth - 40.dp).coerceAtLeast(0.dp),
+                        (maxHeight - 370.dp).coerceIn(104.dp, maxOf(104.dp, maxHeight * 0.47f)),
+                    ) else null,
                 )
             }
         }
@@ -520,7 +511,11 @@ fun NowPlayingScreen(
     ) {
         // No full-screen fill: the video hole is opaque (TextureView) and the chrome paints
         // Surface itself. A wrapping Surface under the picture is 1× overdraw on every pixel.
-        CompositionLocalProvider(LocalOpenChannel provides onOpenChannel, LocalOpenLogin provides onLogin) {
+        CompositionLocalProvider(
+            LocalOpenChannel provides onOpenChannel,
+            LocalOpenLogin provides onLogin,
+            LocalPlayingVideoDetails provides metadata,
+        ) {
             // A key press brings back auto-hidden video controls, so Tab can reach them again.
             Box(
                 Modifier.fillMaxSize().onPreviewKeyEvent { event ->
@@ -670,6 +665,7 @@ private fun VideoOnlyNowPlaying(
             current?.displayThumbnailUrl,
             Modifier.fillMaxSize(),
             fill = fillScreen,
+            fitArtwork = true,
             settings = graph.settings,
         )
         VideoOverlayHost(
@@ -701,7 +697,7 @@ private fun VideoOnlyNowPlaying(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 private fun PortraitNowPlaying(
     graph: AppGraph,
@@ -709,140 +705,171 @@ private fun PortraitNowPlaying(
     onClose: () -> Unit,
     onFullscreen: () -> Unit,
     videoHeight: Dp? = null,
+    bottomNavigation: (@Composable () -> Unit)? = null,
 ) {
     val player = coordinator.player
     val status by player.status.collectAsStateWithLifecycle()
     val progress by player.progress.collectAsStateWithLifecycle()
     val queue by player.queue.collectAsStateWithLifecycle()
     val current = queue.currentItem
+    val chapters = playingEpisodeChapters(current, progress.durationMs)
+    var chapterPickerOpen by remember(current?.videoId) { mutableStateOf(false) }
+    val openChapters = { chapterPickerOpen = true }
 
-    // Everything under the video scrolls as one list; once the meta/seek/transport block (item 0)
-    // scrolls away, those controls re-appear overlaid on the video and the queue header pins.
     val listState = rememberLazyListState()
-    val controlsOnVideo by remember {
-        derivedStateOf { inlineControlsOffscreen(listState) }
+    val scope = rememberCoroutineScope()
+    val controlsOnVideo by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
+    LaunchedEffect(Unit) {
+        VideoOverlayNative.armed = false
+        VideoOverlayNative.visible = false
     }
-    // Do not onDispose armed=false here: Compose disposes Portrait after Landscape
-    // has set armed=true, which left clicks ignored (poke requires armed).
-    LaunchedEffect(listState) {
-        snapshotFlow { inlineControlsOffscreen(listState) || inlineControlsClipped(listState) }.collect { off ->
-            val becameArmed = off && !VideoOverlayNative.armed
-            VideoOverlayNative.armed = off
-            // Only when item 0 first leaves the viewport — not on later queue scrolls.
-            if (becameArmed) VideoOverlayNative.show()
-        }
-    }
-    // Queue rows sit after the controls item and the sticky header in this list.
     val dragState = rememberReorderDragState(listState, indexOffset = 2) { from, to -> player.move(from, to) }
     val locateCurrent = rememberLocateCurrent(listState, queue.currentIndex, indexOffset = 2)
-    // Opens on item 0 (video, title, seek bar, transport): the queue shares this list, so jumping to the
-    // playing row would scroll the controls away.
+    val config by player.config.collectAsStateWithLifecycle()
+    val tinted = platformUsesTouch && !desktopLayoutHole
+    val ink = if (tinted) Color.White else DesignColors.InkStrong
+    val onShowQueue: () -> Unit = { scope.launch { listState.animateScrollToItem(1) } }
 
-    Column(
-        Modifier.fillMaxSize()
-            .windowInsetsPadding(WindowInsets.navigationBars)
-            .then(if (desktopLayoutHole) Modifier.background(Color.Transparent) else Modifier),
-    ) {
-        PlayerTopBar(coordinator, onClose)
-
-        // Video surface — the shell's shared container; each engine shows/hides its own picture.
-        // Black: HW overlay letterbox is transparent, so this fill is the bars.
-        Box(
-            Modifier.fillMaxWidth()
-                .then(if (videoHeight != null) Modifier.height(videoHeight) else Modifier.aspectRatio(16f / 9f))
-                .then(if (desktopLayoutHole) Modifier else Modifier.background(Color.Black)),
-        ) {
-            PlayerSurfaceHole(
-                player,
-                graph.playerSurface,
-                current?.displayThumbnailUrl,
-                Modifier.fillMaxSize(),
-                settings = graph.settings,
-            )
-            VideoOverlayHost(Modifier.fillMaxSize()) {
-                // Stay composed: remounting after scroll-up missed the next scroll-down
-                // (chrome window kept a stale content lambda).
-                BufferingIndicator(status)
-                AutoHidingOverlay {
-                    VideoOverlayControls(
-                        coordinator, status, { progress }, current,
-                        onToggleFullscreen = onFullscreen,
+    Box(Modifier.fillMaxSize().then(if (desktopLayoutHole) Modifier else Modifier.background(DesignColors.Surface))) {
+        if (tinted) PodcastArtworkBackdrop(current?.displayThumbnailUrl, Modifier.matchParentSize())
+        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ActionIcon(Icons.Default.KeyboardArrowDown, stringResource(Res.string.cd_close), tint = ink, hitSize = 48.dp, onClick = onClose)
+                SingleChoiceSegmentedButtonRow(Modifier.weight(1f)) {
+                    val segmentColors = SegmentedButtonDefaults.colors(
+                        activeContainerColor = Color(0xFFFFDFEB),
+                        activeContentColor = Color(0xFF461D39),
+                        inactiveContainerColor = if (tinted) Color.White.copy(alpha = 0.13f) else DesignColors.Surface,
+                        inactiveContentColor = ink,
+                        activeBorderColor = Color.Transparent,
+                        inactiveBorderColor = Color.Transparent,
+                    )
+                    SegmentedButton(
+                        selected = config.audioOnly,
+                        onClick = { player.setAudioOnly(true) },
+                        shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                        colors = segmentColors,
+                        icon = { Icon(Icons.Default.Headphones, null, Modifier.size(16.dp)) },
+                        label = { Text(stringResource(Res.string.download_audio_language), maxLines = 1) },
+                    )
+                    SegmentedButton(
+                        selected = !config.audioOnly,
+                        onClick = { player.setAudioOnly(false) },
+                        shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                        colors = segmentColors,
+                        icon = { Icon(Icons.Default.Videocam, null, Modifier.size(16.dp)) },
+                        label = { Text(stringResource(Res.string.podcast_video), maxLines = 1) },
                     )
                 }
-                status.error?.let { PlaybackErrorText(graph, it, VideoOverlayNative.showing) }
-                val overlayOn = VideoOverlayNative.showing
-                PlayerCaptionOverlay(graph, player, overlayVisible = overlayOn)
-                if (!overlayOn) {
-                    Row(
-                        Modifier.align(Alignment.BottomEnd).padding(end = 6.dp, bottom = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        CaptionToggle(player, graph.settings, offTint = Color(0xFFDCDCDC))
-                        ActionIcon(
-                            Icons.Default.Fullscreen,
-                            stringResource(Res.string.cd_fullscreen),
-                            tint = Color(0xFFDCDCDC),
-                            onClick = onFullscreen,
-                        )
+                PlayerMoreMenu(coordinator, ink)
+            }
+            val queueMoreFocus = remember { LoadMoreFocus() }
+            QueueMoreSettle(queueMoreFocus, queue)
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.weight(1f).itemList(),
+                overscrollEffect = null,
+            ) {
+                item {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+                        val corner by animateDpAsState(if (config.audioOnly) 32.dp else 12.dp, spring())
+                        Box(
+                            Modifier.fillMaxWidth()
+                                .then(if (videoHeight == null) Modifier.aspectRatio(16f / 9f) else Modifier.height(videoHeight))
+                                .clip(RoundedCornerShape(corner)),
+                        ) {
+                            PlayerSurfaceHole(
+                                player, graph.playerSurface, current?.displayThumbnailUrl,
+                                Modifier.fillMaxSize(), fitArtwork = true, settings = graph.settings,
+                                artworkBackground = if (tinted) Color(0xFF45172F) else DesignColors.Placeholder,
+                            )
+                            if (!config.audioOnly) PlayerCaptionOverlay(graph, player, overlayVisible = false)
+                        }
+                        Column(Modifier.fillMaxWidth().padding(top = if (config.audioOnly) 12.dp else 0.dp)) {
+                            val channelStyle = MaterialTheme.typography.labelMedium.copy(color = ink)
+                            if (config.audioOnly) {
+                                ArtistLine(current, status, channelStyle, Modifier)
+                            } else {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Box(Modifier.weight(1f).padding(end = 8.dp)) {
+                                        ArtistLine(current, status, channelStyle, Modifier)
+                                    }
+                                    qualityChoices(player)?.let { choices ->
+                                        QualityChip(choices.label, choices.options, choices.selectedId) { player.selectVideoQuality(it) }
+                                    }
+                                    CaptionToggle(player, graph.settings, offTint = ink)
+                                    ActionIcon(Icons.Default.Fullscreen, stringResource(Res.string.cd_fullscreen), tint = ink, onClick = onFullscreen)
+                                }
+                            }
+                            Text(
+                                current?.displayTitle.orEmpty(),
+                                style = MaterialTheme.typography.titleLarge,
+                                color = ink,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            PlayingVideoInfo(coordinator, current, ink, hitSize = 32.dp)
+                        }
+                        if (status.isBufferingOrLoading()) {
+                            LinearProgressIndicator(Modifier.fillMaxWidth(), color = ink, trackColor = ink.copy(alpha = 0.2f))
+                        }
+                        status.error?.let { error ->
+                            Box(Modifier.fillMaxWidth().height(60.dp)) { PlaybackErrorText(graph, error, false) }
+                        }
+                        SeekBar(player, progress, current, ink, chapters, openChapters)
+                        EpisodeChapterControls(player, chapters, progress.positionMs, ink, openChapters)
                     }
                 }
-            }
-        }
-
-        val queueMoreFocus = remember { LoadMoreFocus() }
-        QueueMoreSettle(queueMoreFocus, queue)
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.weight(1f).background(DesignColors.Surface).itemList(),
-            overscrollEffect = null,
-        ) {
-            item {
-                Column(Modifier.fillMaxWidth()) {
+                stickyHeader {
+                    // Lift the queue header once it reaches the top of the scrolling pane.
+                    val pinned = controlsOnVideo
+                    val headerShadow by animateDpAsState(if (pinned) 4.dp else 0.dp)
+                    val headerColor by animateColorAsState(
+                        if (pinned) DesignColors.SurfaceElevated else DesignColors.Surface,
+                    )
                     Column(
-                        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 4.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
+                        Modifier.fillMaxWidth().then(
+                            if (pinned) Modifier.shadow(headerShadow).background(headerColor)
+                            else Modifier,
+                        ),
                     ) {
-                        Text(
-                            current?.displayTitle.orEmpty(),
-                            style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold, color = DesignColors.InkStrong),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.Center,
-                        )
-                        ArtistLine(
-                            current,
-                            status,
-                            TextStyle(fontSize = 13.sp, color = DesignColors.InkSecondary),
-                            Modifier.padding(top = 5.dp),
-                        )
+                        QueueHeader(coordinator, queue.currentIndex, queue.displayTotal, queue.shuffle, queue.loopMode, locateCurrent)
+                        HorizontalDivider(color = DesignColors.Divider)
                     }
-                    SeekBar(player, progress)
-                    TransportRow(coordinator, status.showsPause())
                 }
-            }
-            stickyHeader {
-                // Pinned (= item 0 scrolled away, the same condition that overlays the controls):
-                // the header lifts off the scrolling queue with a shadow and an elevated fill.
-                val pinned = controlsOnVideo
-                val headerShadow by animateDpAsState(if (pinned) 4.dp else 0.dp)
-                val headerColor by animateColorAsState(
-                    if (pinned) DesignColors.SurfaceElevated else DesignColors.Surface,
-                )
-                Column(
-                    Modifier.fillMaxWidth().then(
-                        if (pinned) Modifier.shadow(headerShadow).background(headerColor)
-                        else Modifier,
-                    ),
-                ) {
-                    QueueHeader(coordinator, queue.currentIndex, queue.displayTotal, queue.shuffle, queue.loopMode, locateCurrent)
-                    HorizontalDivider(color = DesignColors.Divider)
+                itemsIndexed(queue.items) { index, item ->
+                    val current = index == queue.currentIndex
+                    QueueRow(coordinator, index, item, current = current, dragState, modifier = queueMoreFocus.item(index))
                 }
+                queue.more?.let { more -> item { QueueMoreRow(player, more, queue.items.size, queueMoreFocus) } }
             }
-            itemsIndexed(queue.items) { index, item ->
-                val current = index == queue.currentIndex
-                QueueRow(coordinator, index, item, current = current, dragState, modifier = queueMoreFocus.item(index))
+            TransportRow(
+                coordinator,
+                status.showsPause(),
+                iconTint = ink,
+                playBackground = Color(0xFFFFDFEB),
+                playForeground = Color(0xFF461D39),
+                playSize = 72.dp,
+                showJumpIntervals = true,
+            )
+            Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp)) {
+                PodcastPlayerActions(coordinator, current, ink, onShowQueue)
             }
-            queue.more?.let { more -> item { QueueMoreRow(player, more, queue.items.size, queueMoreFocus) } }
+            bottomNavigation?.invoke()
+        }
+    }
+    if (chapterPickerOpen && chapters.isNotEmpty()) {
+        EpisodeChaptersSheet(
+            chapters,
+            chapters.indexOfLast { it.startMs <= progress.positionMs },
+            progress.durationMs,
+            onDismiss = { chapterPickerOpen = false },
+        ) { chapter ->
+            player.seekTo(chapter.startMs)
+            chapterPickerOpen = false
         }
     }
 }
@@ -876,6 +903,7 @@ private fun LandscapeNowPlaying(
                     graph.playerSurface,
                     current?.displayThumbnailUrl,
                     Modifier.fillMaxSize(),
+                    fitArtwork = true,
                     settings = graph.settings,
                 )
                 VideoOverlayHost(
@@ -902,6 +930,20 @@ private fun LandscapeNowPlaying(
                     .background(DesignColors.Surface),
             ) {
                 PlayerTopBar(coordinator, onClose)
+                val chapters = playingEpisodeChapters(current, progress.durationMs)
+                var chapterPickerOpen by remember(current?.videoId) { mutableStateOf(false) }
+                EpisodeChapterControls(player, chapters, progress.positionMs, DesignColors.InkStrong) { chapterPickerOpen = true }
+                if (chapterPickerOpen && chapters.isNotEmpty()) {
+                    EpisodeChaptersSheet(
+                        chapters,
+                        chapters.indexOfLast { it.startMs <= progress.positionMs },
+                        progress.durationMs,
+                        onDismiss = { chapterPickerOpen = false },
+                    ) { chapter ->
+                        player.seekTo(chapter.startMs)
+                        chapterPickerOpen = false
+                    }
+                }
                 val queueListState = rememberLazyListState()
                 val locateCurrent = rememberLocateCurrent(queueListState, queue.currentIndex, indexOffset = 0)
                 QueueHeader(coordinator, queue.currentIndex, queue.displayTotal, queue.shuffle, queue.loopMode, locateCurrent)
@@ -1173,7 +1215,6 @@ private fun BoxScope.VideoOnlyControls(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            VideoDetailsAction(coordinator, current, OverlayInk, iconSize, hitSize)
             SpeedAction(player, OverlayInk, iconSize, hitSize, scale)
             EqualizerAction(coordinator, OverlayInk, iconSize, hitSize)
             SponsorBlockToggle(coordinator, sponsorBlock, offTint = OverlayInk, iconSize = iconSize, hitSize = hitSize)
@@ -1217,7 +1258,7 @@ private fun BoxScope.VideoOverlayChrome(
             Text(
                 current?.displayTitle.orEmpty(),
                 style = TextStyle(fontSize = 13.5.sp * scale, fontWeight = FontWeight.Bold, color = Color.White),
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             ArtistLine(
@@ -1226,6 +1267,7 @@ private fun BoxScope.VideoOverlayChrome(
                 TextStyle(fontSize = 11.sp * scale, color = Color(0xFFDADADA)),
                 Modifier.padding(top = 3.dp * scale),
             )
+            PlayingVideoInfo(coordinator, current, OverlayInk)
         }
     }
 
@@ -1635,7 +1677,7 @@ private fun BoxScope.PlaybackErrorText(
     }
 }
 
-/** chevron-down · [right:] download · sponsorblock · sleep timer · quality chip · ⋮ (reload + tracks). */
+/** Close, playback shortcuts, and video-specific actions. */
 @Composable
 private fun PlayerTopBar(coordinator: PlaybackCoordinator, onClose: () -> Unit) {
     val player = coordinator.player
@@ -1657,6 +1699,45 @@ private fun PlayerTopBar(coordinator: PlaybackCoordinator, onClose: () -> Unit) 
         }
         PlayerMoreMenu(coordinator)
     }
+}
+
+@Composable
+private fun PodcastPlayerActions(coordinator: PlaybackCoordinator, current: PlayableItem?, ink: Color, onShowQueue: () -> Unit) {
+    val player = coordinator.player
+    val config by player.config.collectAsStateWithLifecycle()
+    var speedOpen by remember { mutableStateOf(false) }
+    val library = coordinator.graph.localPodcasts
+    val episode = remember(coordinator, current) { coordinator.downloadable(current) }
+    val starredRecords by remember(library) { library.episodes(EpisodeMark.Starred) }.collectAsStateWithLifecycle()
+    val starred = remember(library, starredRecords, episode?.id) {
+        episode != null && library.episodeItems(starredRecords).any { it.id == episode.id }
+    }
+    val scope = rememberCoroutineScope()
+    Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val tile = Modifier.weight(1f).height(62.dp).clip(RoundedCornerShape(20.dp))
+            .background(if (ink == Color.White) Color.White.copy(alpha = 0.16f) else DesignColors.SurfaceElevated)
+        Column(tile.clickable(role = Role.Button) { speedOpen = true }, Arrangement.Center, Alignment.CenterHorizontally) {
+            Text("${trimFloat(config.speed)}×", color = ink, fontWeight = FontWeight.Bold)
+            Text(stringResource(Res.string.sound_speed), color = ink, style = MaterialTheme.typography.labelSmall)
+        }
+        PlayerSleepTimerButton(coordinator, offTint = ink, modifier = tile, showLabel = true)
+        Column(tile.clickable(role = Role.Button, onClick = onShowQueue), Arrangement.Center, Alignment.CenterHorizontally) {
+            Icon(Icons.AutoMirrored.Outlined.QueueMusic, null, Modifier.size(22.dp), tint = ink)
+            Text(stringResource(Res.string.up_next), color = ink, style = MaterialTheme.typography.labelSmall)
+        }
+        Column(
+            tile.clickable(enabled = episode != null, role = Role.Button) {
+                if (episode != null) scope.launch { library.toggle(EpisodeMark.Starred, episode) }
+            },
+            Arrangement.Center,
+            Alignment.CenterHorizontally,
+        ) {
+            val saveTint = if (episode != null) ink else ink.copy(alpha = 0.45f)
+            Icon(if (starred) Icons.Default.Check else Icons.Default.StarBorder, null, Modifier.size(22.dp), tint = saveTint)
+            Text(stringResource(Res.string.dialog_save), color = saveTint, style = MaterialTheme.typography.labelSmall)
+        }
+    }
+    if (speedOpen) PlaybackFxSheet(player, onDismiss = { speedOpen = false })
 }
 
 /** Only for a downloadable item (a non-live YouTube video) where there is a download service. */
@@ -1739,6 +1820,8 @@ internal fun PlayerSleepTimerButton(
     offTint: Color = DesignColors.InkMuted,
     iconSize: Dp = 24.dp,
     hitSize: Dp = 40.dp,
+    modifier: Modifier = Modifier,
+    showLabel: Boolean = false,
 ) {
     val player = coordinator.player
     val sleepMs by player.sleepTimerMs.collectAsStateWithLifecycle()
@@ -1753,6 +1836,8 @@ internal fun PlayerSleepTimerButton(
         offTint = offTint,
         iconSize = iconSize,
         hitSize = hitSize,
+        modifier = modifier,
+        showLabel = showLabel,
     ) { choice ->
         when (choice) {
             is SleepChoice.Timer -> {
@@ -1844,21 +1929,29 @@ private fun QualityMenu(
     }
 }
 
-/** Opens the current YouTube video's details and comments, as the ⋮ menu does; hidden for any other item. */
 @Composable
-private fun VideoDetailsAction(coordinator: PlaybackCoordinator, current: PlayableItem?, tint: Color, iconSize: Dp, hitSize: Dp) {
-    val video = current as? PlayableItem.YtMedia ?: return
-    var detailsOpen by remember { mutableStateOf(false) }
-    HoldVideoOverlay(detailsOpen)
-    ActionIcon(
-        Icons.Outlined.Info,
-        stringResource(Res.string.menu_details_comments),
-        iconSize = iconSize,
-        hitSize = hitSize,
-        tint = tint,
-        onClick = { detailsOpen = true },
-    )
-    if (detailsOpen) VideoDetails(coordinator, video.videoId) { detailsOpen = false }
+private fun PlayingVideoInfo(coordinator: PlaybackCoordinator, current: PlayableItem?, tint: Color, hitSize: Dp = 48.dp) {
+    val videoId = current?.videoId ?: return
+    val details = LocalPlayingVideoDetails.current?.takeIf { it.first == videoId }?.second
+    val date = details?.publicationDate?.takeIf { it.isNotBlank() }
+    val duration = (current as? PlayableItem.YtMedia)?.duration
+    val metadata = listOfNotNull(date, duration).joinToString(" · ")
+    var open by remember(videoId) { mutableStateOf(false) }
+    HoldVideoOverlay(open)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (metadata.isNotEmpty()) {
+            Text(metadata, style = TextStyle(fontSize = 12.sp, color = tint), modifier = Modifier.weight(1f, fill = false))
+        }
+        ActionIcon(
+            Icons.Outlined.Info,
+            stringResource(Res.string.video_details),
+            iconSize = 18.dp,
+            hitSize = hitSize,
+            tint = tint,
+            onClick = { open = true },
+        )
+    }
+    if (open) VideoDetails(coordinator, videoId, expandDescription = true) { open = false }
 }
 
 /** Opens the speed and pitch sheet, as the ⋮ menu does; a speed other than 1× shows beside it. */
@@ -1920,13 +2013,19 @@ private fun ShareAction(current: PlayableItem?, tint: Color, iconSize: Dp, hitSi
 }
 
 @Composable
-private fun VideoDetails(coordinator: PlaybackCoordinator, videoId: String, onDismiss: () -> Unit) {
+private fun VideoDetails(
+    coordinator: PlaybackCoordinator,
+    videoId: String,
+    expandDescription: Boolean = false,
+    onDismiss: () -> Unit,
+) {
     val openChannel = LocalOpenChannel.current
     VideoDetailsDialog(
         coordinator.graph,
         videoId,
         onOpenChannel = { url, title -> onDismiss(); openChannel(url, title) },
         onDismiss = onDismiss,
+        expandDescription = expandDescription,
     )
 }
 
@@ -1992,7 +2091,7 @@ private fun MoreMenuDivider() {
 /** The ⋮ menu, grouped: this video + queue · sound · player. Captions live on the video CC control;
  *  audio-only is a quality-chip option, not a toggle here. */
 @Composable
-private fun PlayerMoreMenu(coordinator: PlaybackCoordinator) {
+private fun PlayerMoreMenu(coordinator: PlaybackCoordinator, tint: Color = DesignColors.InkMuted) {
     val player = coordinator.player
     val audioTracks by player.audioTracks.collectAsStateWithLifecycle()
     var open by remember { mutableStateOf(false) }
@@ -2001,6 +2100,9 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator) {
     var detailsOpen by remember { mutableStateOf(false) }
     val current = player.queue.collectAsStateWithLifecycle().value.currentItem
     val video = current as? PlayableItem.YtMedia
+    val downloadLauncher = LocalDownloadLauncher.current
+    val downloadable = coordinator.downloadable(current)
+    val sponsorState = rememberSponsorBlockState(coordinator)
     val shareVideoId = current?.videoId
     val uriHandler = LocalUriHandler.current
     val ytPlaylists = LocalYtPlaylistActions.current
@@ -2013,8 +2115,27 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator) {
     HoldVideoOverlay(open || tracksOpen || playbackOpen || eqOpen || detailsOpen)
 
     Box {
-        ActionIcon(Icons.Default.MoreVert, stringResource(Res.string.cd_more), onClick = { open = true })
+        ActionIcon(Icons.Default.MoreVert, stringResource(Res.string.cd_more), tint = tint, onClick = { open = true })
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.width(MoreMenuWidth)) {
+            if (downloadLauncher != null && downloadable != null) {
+                MoreMenuItem(Icons.Outlined.FileDownload, stringResource(Res.string.cd_download)) {
+                    open = false
+                    downloadLauncher.launch(downloadable)
+                }
+            }
+            if (video != null && sponsorState != SponsorBlockState.Unavailable) {
+                val included = sponsorState == SponsorBlockState.Available
+                MoreMenuItem(
+                    Icons.Outlined.Info,
+                    stringResource(if (included) Res.string.sponsor_block_included else Res.string.sponsor_block_excluded),
+                ) {
+                    open = false
+                    scope.launch {
+                        val sponsorBlock = coordinator.graph.sponsorBlock
+                        if (included) sponsorBlock.addToWhitelist(video.videoId) else sponsorBlock.removeFromWhitelist(video.videoId)
+                    }
+                }
+            }
             if (video != null) {
                 MoreMenuItem(Icons.Outlined.Info, stringResource(Res.string.menu_details_comments)) {
                     detailsOpen = true
@@ -2121,18 +2242,55 @@ private fun lyricsSearchUrl(item: PlayableItem): String {
 
 /** 3dp track, orange fill, 13dp orange thumb; the m:ss / h:mm:ss labels underneath. */
 @Composable
-private fun SeekBar(player: io.ymusic.player.Player, progress: Progress) {
-    var scrubMs by remember { mutableStateOf<Long?>(null) }
+private fun SeekBar(
+    player: Player,
+    progress: Progress,
+    item: PlayableItem?,
+    ink: Color,
+    chapters: List<YtChapter>,
+    onShowChapters: () -> Unit,
+) {
+    var scrubMs by remember(item?.videoId) { mutableStateOf<Long?>(null) }
+    var showRemaining by rememberSaveable { mutableStateOf(false) }
+    val chapterFractions = remember(chapters, progress.durationMs) {
+        if (progress.durationMs <= 0) emptyList()
+        else chapters.filter { it.startMs > 0 }.map { it.startMs.toFloat() / progress.durationMs }
+    }
     val labelProgress = scrubMs?.let { progress.copy(positionMs = it) } ?: progress
-    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 2.dp)) {
-        SeekSlider(player, progress, trackColor = DesignColors.OutlineSoft, onScrubMs = { scrubMs = it })
+    Column(Modifier.fillMaxWidth().padding(bottom = 2.dp)) {
+        SeekSlider(
+            player, progress, trackColor = ink.copy(alpha = 0.25f), onScrubMs = { scrubMs = it },
+            chapterFractions = chapterFractions,
+            barHeight = 36.dp,
+            fillColor = ink,
+            bufferedColor = ink.copy(alpha = 0.38f),
+        )
         MediaLtr {
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                val timeStyle = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.InkSecondary)
+                val timeStyle = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = ink)
                 Text(labelProgress.progressLabel.orEmpty(), style = timeStyle, modifier = Modifier.a11ySilent())
                 Spacer(Modifier.weight(1f))
-                DurationLabel(player, progress, timeStyle)
+                if (progress.durationIsLive || progress.durationMs <= 0) {
+                    DurationLabel(player, progress, timeStyle)
+                } else {
+                    val remaining = (progress.durationMs - labelProgress.positionMs).coerceAtLeast(0)
+                    Text(
+                        if (showRemaining) "−${formatMillis(remaining)}" else formatMillis(progress.durationMs),
+                        style = timeStyle,
+                        modifier = Modifier.clickable(role = Role.Button) { showRemaining = !showRemaining }.padding(4.dp),
+                    )
+                }
             }
+        }
+        chapters.lastOrNull { it.startMs <= labelProgress.positionMs }?.let { chapter ->
+            Text(
+                chapter.title,
+                Modifier.clickable(role = Role.Button, onClick = onShowChapters).padding(vertical = 8.dp),
+                style = MaterialTheme.typography.labelMedium,
+                color = ink,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -2169,6 +2327,9 @@ internal fun SeekSlider(
     bufferedColor: Color = DesignColors.Accent.copy(alpha = 0.35f),
     onScrubMs: ((Long?) -> Unit)? = null,
     modifier: Modifier = Modifier,
+    chapterFractions: List<Float> = emptyList(),
+    barHeight: Dp = 20.dp,
+    fillColor: Color = DesignColors.Accent,
 ) {
     val durationMs = progress.durationMs
     val skipSegments by player.skipSegments.collectAsStateWithLifecycle()
@@ -2185,6 +2346,10 @@ internal fun SeekSlider(
             onScrub = { f -> onScrubMs?.invoke(if (f == null || durationMs <= 0) null else (f * durationMs).toLong()) },
             trackColor = trackColor,
             skipFractions = skipFractions,
+            chapterFractions = chapterFractions,
+            barHeight = barHeight,
+            fillColor = fillColor,
+            thumbColor = fillColor,
             modifier = modifier.fillMaxWidth(),
             a11y = seekBarA11y(progress),
         )
@@ -2219,10 +2384,15 @@ private fun TransportRow(
     playForeground: Color = DesignColors.OnInk,
     playSize: Dp = 64.dp,
     scale: Float = 1f,
+    showJumpIntervals: Boolean = false,
 ) {
-    val player = coordinator.player
+    val settings = coordinator.graph.settings
+    val rewindSeconds by remember(settings) { settings.flow(AppSettings.podcastRewindSeconds) }.collectAsStateWithLifecycle()
+    val forwardSeconds by remember(settings) { settings.flow(AppSettings.podcastForwardSeconds) }.collectAsStateWithLifecycle()
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        MediaLtr { TransportButtons(player, playing, iconTint, playBackground, playForeground, playSize, scale) }
+        MediaLtr {
+            TransportButtons(coordinator.player, playing, iconTint, playBackground, playForeground, playSize, scale, rewindSeconds, forwardSeconds, showJumpIntervals)
+        }
     }
 }
 
@@ -2249,28 +2419,24 @@ private fun TransportButtons(
     playForeground: Color,
     playSize: Dp,
     scale: Float,
+    rewindSeconds: Int,
+    forwardSeconds: Int,
+    showJumpIntervals: Boolean,
 ) {
     val iconSize = (24.dp * scale).evenPx()
     val hitSize = (40.dp * scale).evenPx()
     val circle = playSize.evenPx()
+    val playCorner by animateDpAsState(if (playing) circle / 3 else circle / 2, spring())
     Row(
         // SpaceEvenly inside a capped width: the gaps grow with the window (≈ the mockup's 26dp
         // at phone width) up to the cap, instead of a fixed cluster.
         Modifier
             .widthIn(max = 480.dp * scale)
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .padding(horizontal = if (showJumpIntervals) 0.dp else 20.dp, vertical = if (showJumpIntervals) 8.dp else 14.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ActionIcon(
-            Icons.Default.FastRewind,
-            stringResource(Res.string.cd_rewind10),
-            iconSize = iconSize,
-            hitSize = hitSize,
-            tint = iconTint,
-            onClick = { player.seekTo((player.progress.value.positionMs - 10_000).coerceAtLeast(0)) },
-        )
         ActionIcon(
             Icons.Default.SkipPrevious,
             stringResource(Res.string.cd_previous),
@@ -2279,8 +2445,11 @@ private fun TransportButtons(
             tint = iconTint,
             onClick = { player.skipPrev() },
         )
+        PlaybackJumpButton(rewindSeconds, false, iconTint, iconSize, hitSize, showJumpIntervals) {
+            player.rewind(rewindSeconds * 1000L)
+        }
         Box(
-            Modifier.size(circle).clip(CircleShape).background(playBackground)
+            Modifier.size(circle).clip(RoundedCornerShape(playCorner)).background(playBackground)
                 .then(LocalOverlayEntryFocus.current?.let { Modifier.focusRequester(it) } ?: Modifier)
                 .clickable(role = Role.Button) { player.togglePlay() }
                 .a11yActionLabel(stringResource(if (playing) Res.string.cd_pause else Res.string.cd_play)),
@@ -2293,6 +2462,9 @@ private fun TransportButtons(
                 tint = playForeground,
             )
         }
+        PlaybackJumpButton(forwardSeconds, true, iconTint, iconSize, hitSize, showJumpIntervals) {
+            player.fastForward(forwardSeconds * 1000L)
+        }
         ActionIcon(
             Icons.Default.SkipNext,
             stringResource(Res.string.cd_next),
@@ -2301,14 +2473,42 @@ private fun TransportButtons(
             tint = iconTint,
             onClick = { player.skipNext() },
         )
-        ActionIcon(
-            Icons.Default.FastForward,
-            stringResource(Res.string.cd_forward10),
-            iconSize = iconSize,
-            hitSize = hitSize,
-            tint = iconTint,
-            onClick = { player.seekTo(player.progress.value.positionMs + 10_000) },
-        )
+    }
+}
+
+@Composable
+private fun PlaybackJumpButton(
+    seconds: Int,
+    forward: Boolean,
+    tint: Color,
+    iconSize: Dp,
+    hitSize: Dp,
+    showInterval: Boolean,
+    onClick: () -> Unit,
+) {
+    val glyph = if (forward) Icons.Default.FastForward else Icons.Default.FastRewind
+    val label = stringResource(if (forward) Res.string.podcast_forward_seconds else Res.string.podcast_rewind_seconds, seconds)
+    if (!showInterval) {
+        ActionIcon(glyph, label, iconSize = iconSize, hitSize = hitSize, tint = tint, onClick = onClick)
+        return
+    }
+    Box(
+        Modifier.size(48.dp).clip(CircleShape).a11yActionLabel(label)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(40.dp)) {
+            val width = 2.5.dp.toPx()
+            val inset = width / 2
+            drawArc(
+                tint, if (forward) 306f else 232f, 286f, useCenter = false,
+                topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
+                size = androidx.compose.ui.geometry.Size(size.width - width, size.height - width),
+                style = Stroke(width = width, cap = StrokeCap.Round),
+            )
+        }
+        Icon(glyph, null, Modifier.align(Alignment.TopCenter).size(15.dp), tint = tint)
+        Text(seconds.toString(), Modifier.a11ySilent(), color = tint, style = MaterialTheme.typography.labelLarge)
     }
 }
 

@@ -1,8 +1,10 @@
 package io.ymusic.ui
 
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -25,15 +27,23 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
+import androidx.compose.material.icons.automirrored.outlined.QueueMusic
 import androidx.compose.material.icons.automirrored.outlined.TrendingUp
+import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PlayCircleOutline
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LibraryMusic
@@ -44,9 +54,15 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarData
@@ -83,6 +99,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
@@ -102,6 +119,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -109,11 +127,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.ymusic.download.DownloadFormat
+import io.ymusic.download.DownloadState
+import io.ymusic.download.DownloadTasksAggregator
 import io.ymusic.dynamicengine.yt.YtFeedItem
 import io.ymusic.dynamicengine.yt.YtFeedPage
 import io.ymusic.dynamicengine.yt.YtLinkTarget
 import io.ymusic.dynamicengine.yt.YtSection
+import io.ymusic.dynamicengine.yt.YtThumb
 import io.ymusic.dynamicengine.yt.extractAccountLibrary
+import io.ymusic.dynamicengine.yt.extractChannelDetail
 import io.ymusic.dynamicengine.yt.extractHomeFeed
 import io.ymusic.dynamicengine.yt.extractMusicBrowse
 import io.ymusic.dynamicengine.yt.extractTrendingMusicFeed
@@ -126,6 +148,8 @@ import io.ymusic.settings.AppSettings
 import io.ymusic.settings.flow
 import io.ymusic.settings.put
 import io.ymusic.ui.resources.Res
+import io.ymusic.ui.resources.a11y_downloaded
+import io.ymusic.ui.resources.app_name
 import io.ymusic.ui.resources.captcha_verify
 import io.ymusic.ui.resources.coming_soon
 import io.ymusic.ui.resources.discover_needs_account
@@ -133,19 +157,34 @@ import io.ymusic.ui.resources.discover_no_anonymous_home
 import io.ymusic.ui.resources.discover_no_recommendations
 import io.ymusic.ui.resources.discover_no_top_tracks
 import io.ymusic.ui.resources.discover_no_trending
+import io.ymusic.ui.resources.downloads_empty_completed
+import io.ymusic.ui.resources.downloads_unavailable
 import io.ymusic.ui.resources.link_open_failed
 import io.ymusic.ui.resources.link_queued_last
 import io.ymusic.ui.resources.link_queued_next
 import io.ymusic.ui.resources.link_unsupported
+import io.ymusic.ui.resources.podcast_archived
+import io.ymusic.ui.resources.podcast_finished
+import io.ymusic.ui.resources.podcast_grid
+import io.ymusic.ui.resources.podcast_in_progress
+import io.ymusic.ui.resources.podcast_list
+import io.ymusic.ui.resources.podcast_listen_later
+import io.ymusic.ui.resources.podcast_search_followed
+import io.ymusic.ui.resources.podcast_starred
+import io.ymusic.ui.resources.podcast_unplayed
 import io.ymusic.ui.resources.search_videos
 import io.ymusic.ui.resources.section_catalogue
 import io.ymusic.ui.resources.section_discover
 import io.ymusic.ui.resources.section_donate
 import io.ymusic.ui.resources.section_downloads
+import io.ymusic.ui.resources.section_episodes
 import io.ymusic.ui.resources.section_feedback
 import io.ymusic.ui.resources.section_library
 import io.ymusic.ui.resources.section_play_again
+import io.ymusic.ui.resources.section_podcasts
+import io.ymusic.ui.resources.section_profile
 import io.ymusic.ui.resources.section_settings
+import io.ymusic.ui.resources.section_subscribed_channels
 import io.ymusic.ui.resources.section_telegram
 import io.ymusic.ui.resources.section_yt_music
 import io.ymusic.ui.resources.signin_button
@@ -155,8 +194,10 @@ import io.ymusic.ui.resources.tab_music
 import io.ymusic.ui.resources.tab_recommended
 import io.ymusic.ui.resources.tab_top_tracks
 import io.ymusic.ui.resources.yt_playlist_sign_in
+import io.ymusic.ui.resources.ytmusic_tab_new_releases
 import kmpcommon.log.Logger
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
@@ -164,6 +205,8 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
+import projectcommon.error.errorCode
+import projectcommon.log.captureUnlessEnvironmental
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -171,6 +214,8 @@ import kotlin.math.roundToInt
 /** [id] is persisted (the section a restart resumes): stable, never reused, independent of entry order. */
 /** [key] is what a restart resumes by: fixed, shared with the Rust app, never renamed. */
 enum class AppSection(val key: String, val label: StringResource, val icon: ImageVector, val group: Int) {
+    Podcasts("podcasts", Res.string.section_podcasts, Icons.Outlined.LibraryMusic, 0),
+    Episodes("episodes", Res.string.section_episodes, Icons.Outlined.History, 0),
     Discover("discover", Res.string.section_discover, Icons.Outlined.OndemandVideo, 0),
     YtMusic("ytmusic", Res.string.section_yt_music, Icons.Default.PlayCircleOutline, 0),
     Library("library", Res.string.section_library, Icons.Outlined.LibraryMusic, 0),
@@ -212,7 +257,7 @@ private val QueueActions = setOf(LinkAction.QUEUE_NEXT, LinkAction.QUEUE_LAST)
 private val DownloadActions = setOf(LinkAction.DOWNLOAD, LinkAction.DOWNLOAD_M4A, LinkAction.DOWNLOAD_MP3)
 
 /** The sections a restart resumes; anything else (Settings, Downloads, …) resumes the last of these. */
-private val ResumableSections = setOf(AppSection.Discover, AppSection.Library, AppSection.YtMusic)
+private val ResumableSections = setOf(AppSection.Podcasts, AppSection.Episodes, AppSection.Discover, AppSection.Library, AppSection.YtMusic)
 
 /** The section state a shell hands to [App]: starts on the last resumable section the user had open. */
 @Composable
@@ -387,8 +432,7 @@ private fun AppRoot(
         val discoverTabs = remember(graph) { discoverTabsFor(graph) }
         var discoverTab by rememberSaveable {
             val saved = graph.settings.flow(AppSettings.lastDiscoverTab).value
-            // Trending music on a fresh install — Home stays empty until YouTube has watch history.
-            mutableStateOf(discoverTabs.firstOrNull { it.key == saved } ?: DiscoverTab.Music)
+            mutableStateOf(discoverTabs.firstOrNull { it.key == saved } ?: DiscoverTab.Home)
         }
         LaunchedEffect(discoverTab) { graph.settings.put(AppSettings.lastDiscoverTab, discoverTab.key) }
         // Live swipe progress (−1..1) so the Discover underline tracks the drag, not just the commit.
@@ -695,7 +739,7 @@ private fun AppRoot(
         // Each section's own search flow, for the app bar's search icon and the Ctrl/Cmd+F hotkey
         // alike: YouTube on Discover, music on YT Music, local files on Library, none elsewhere.
         val sectionSearch: (() -> Unit)? = when {
-            section == AppSection.Discover -> openSearch
+            section == AppSection.Discover || section == AppSection.Podcasts || section == AppSection.Episodes -> openSearch
             section == AppSection.YtMusic -> openMusicSearch
             section == AppSection.Library && graph.mediaStore != null -> openLibrarySearch
             else -> null
@@ -1129,10 +1173,30 @@ private fun AppRoot(
                                             ) {
                                                 DesignAppBar(
                                                     title = stringResource(
-                                                        if (section == AppSection.Discover) discoverTab.label else section.label,
+                                                        when (section) {
+                                                            AppSection.Podcasts, AppSection.Episodes -> Res.string.app_name
+                                                            AppSection.Discover -> discoverTab.label
+                                                            AppSection.Settings -> Res.string.section_profile
+                                                            else -> section.label
+                                                        },
                                                     ),
                                                     onMenu = if (railWindow) null else { { scope.launch { drawer.open() } } },
                                                     onSearch = sectionSearch,
+                                                    podcastBrand = section == AppSection.Podcasts || section == AppSection.Episodes,
+                                                    trailingContent = if (section == AppSection.Podcasts || section == AppSection.Episodes) {
+                                                        {
+                                                            Box(
+                                                                Modifier.size(42.dp).clip(CircleShape)
+                                                                    .a11yActionLabel(stringResource(Res.string.section_profile))
+                                                                    .clickable { selectSection(AppSection.Settings) },
+                                                                contentAlignment = Alignment.Center,
+                                                            ) {
+                                                                ThumbImage(account?.thumbs.orEmpty(), CircleShape) {
+                                                                    Icon(Icons.Outlined.Person, null)
+                                                                }
+                                                            }
+                                                        }
+                                                    } else null,
                                                     // Inline tabs sit right after the title, so the slot
                                                     // reserves the widest tab label — the tabs must not
                                                     // shift when switching tabs re-titles the bar.
@@ -1282,6 +1346,19 @@ private fun AppRoot(
                                                     onOpen = openItem,
                                                     onDeeplink = openDeeplink,
                                                 )
+                                                AppSection.Podcasts, AppSection.Episodes -> SubscriptionFeed(
+                                                    graph,
+                                                    coordinator,
+                                                    shows = section == AppSection.Podcasts,
+                                                    signedIn = signedIn,
+                                                    profileReady = profileReady,
+                                                    account = account,
+                                                    loginEpoch = loginEpoch,
+                                                    localeEpoch = localeEpoch,
+                                                    onLogin = openLogin,
+                                                    onOpen = openItem,
+                                                    onDeeplink = openDeeplink,
+                                                )
                                                 AppSection.Library -> LibraryScreen(graph, coordinator)
                                                 AppSection.PlayAgain -> PlayAgainScreen(graph, coordinator)
                                                 AppSection.Downloads -> DownloadsScreen(graph, coordinator)
@@ -1289,6 +1366,12 @@ private fun AppRoot(
                                                     graph,
                                                     signedIn = signedIn,
                                                     onLogin = openLogin,
+                                                    onAccount = {
+                                                        discoverTab = DiscoverTab.Account
+                                                        selectSection(AppSection.Discover)
+                                                    },
+                                                    onHistory = { selectSection(AppSection.PlayAgain) },
+                                                    onDownloads = { selectSection(AppSection.Downloads) },
                                                 )
                                                 AppSection.Feedback -> FeedbackScreen(graph, onDismiss = { onSection(AppSection.Discover) })
                                                 AppSection.Catalogue ->
@@ -1316,26 +1399,20 @@ private fun AppRoot(
                                         if (!railWindow) mini(Modifier.fillMaxWidth())
                                     }
                                 } else {
-                                    val miniVisible = !railWindow && coordinator.player.queue.collectAsStateWithLifecycle().value.currentItem != null
-                                    val miniInset = if (miniVisible) with(LocalDensity.current) { miniHeightPx.toDp() } else 0.dp
-                                    // A screen reader takes a row painted over by the bar as visible, focusing it without
-                                    // scrolling and skipping its ⋮; with one on, the content ends above the bar instead.
-                                    val contentEndsAboveMini = rememberTouchExplorationEnabled()
-                                    Box(Modifier.fillMaxSize()) {
-                                        Column(
-                                            Modifier.fillMaxSize().padding(padding)
-                                                .padding(bottom = if (contentEndsAboveMini) miniInset else 0.dp),
-                                        ) {
+                                    Column(Modifier.fillMaxSize().padding(padding)) {
+                                        Box(Modifier.weight(1f).fillMaxWidth()) {
                                             CompositionLocalProvider(
-                                                LocalMiniPlayerInset provides if (contentEndsAboveMini) 0.dp else miniInset,
+                                                LocalMiniPlayerInset provides 0.dp,
                                                 LocalNestedBack provides nestedBack,
                                             ) { screens() }
                                         }
-                                        if (!railWindow) mini(
-                                            Modifier.align(Alignment.BottomCenter)
-                                                .fillMaxWidth()
-                                                .navigationBarsPadding(),
-                                        )
+                                        if (!railWindow) mini(Modifier.fillMaxWidth())
+                                        if (!railWindow && (layers.isEmpty() || layers.lastOrNull() is AppLayer.Channel)) {
+                                            PodcastNavigationBar(section) { target ->
+                                                if (target == AppSection.Discover && discoverTab !in discoverTabs) discoverTab = DiscoverTab.Home
+                                                selectSection(target)
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -1374,6 +1451,16 @@ private fun AppRoot(
                             graph.pip.nowPlayingOpen.value = false
                             nowPlayingPeeking = false
                         },
+                        bottomNavigation = if (platformUsesTouch && !desktopLayoutHole) {
+                            {
+                                PodcastNavigationBar(section) { target ->
+                                    graph.pip.nowPlayingOpen.value = false
+                                    nowPlayingPeeking = false
+                                    if (target == AppSection.Discover && discoverTab !in discoverTabs) discoverTab = DiscoverTab.Home
+                                    openSection(target)
+                                }
+                            }
+                        } else null,
                         onPeek = { nowPlayingPeeking = it > 0.5f },
                         onLogin = {
                             graph.pip.nowPlayingOpen.value = false
@@ -1439,7 +1526,7 @@ enum class DiscoverTab(val key: String, val label: StringResource, val icon: Ima
 
 /** A guest has no account and keeps no YouTube play history: no Account, no Top tracks. */
 internal fun discoverTabsFor(graph: AppGraph): List<DiscoverTab> =
-    DiscoverTab.entries.filter { !graph.guest || (it != DiscoverTab.Account && it != DiscoverTab.TopTracks) }
+    DiscoverTab.entries.filter { it != DiscoverTab.Music && it != DiscoverTab.TopTracks && (!graph.guest || it != DiscoverTab.Account) }
 
 /** Icon tabs with the 2dp underline indicator spanning the tab; [inline] is the app-bar form (capped-width
  *  icon tabs), otherwise the tabs split the row's width evenly. A single
@@ -1525,6 +1612,388 @@ internal fun DiscoverTabRow(
 private val DiscoverInlineTabMaxWidth = 88.dp
 
 @Composable
+private fun SubscriptionFeed(
+    graph: AppGraph,
+    coordinator: PlaybackCoordinator,
+    shows: Boolean,
+    signedIn: Boolean,
+    profileReady: Boolean,
+    account: io.ymusic.dynamicengine.yt.YtAccountInfo?,
+    loginEpoch: Int,
+    localeEpoch: Int,
+    onLogin: () -> Unit,
+    onOpen: (YtFeedItem) -> Unit,
+    onDeeplink: (String, String?) -> Unit,
+) {
+    if (!profileReady && !graph.guest) {
+        Column(Modifier.fillMaxSize()) {
+            PodcastFeedHeading(shows)
+            CenteredBox { CircularProgressIndicator() }
+        }
+        return
+    }
+    val records by graph.localPodcasts.records.collectAsStateWithLifecycle()
+    val localShows = remember(graph, records) { graph.localPodcasts.shows(records) }
+    if (!signedIn) {
+        LocalSubscriptionFeed(graph, coordinator, localShows, shows, onLogin, onOpen, onDeeplink)
+        return
+    }
+
+    val scope = rememberCoroutineScope()
+    val session = remember(shows, loginEpoch, localeEpoch, account?.channelId, localShows) {
+        val log = graph.logger?.fork("Subscriptions")
+        val kind = if (shows) YtFeedItem.KIND_CHANNEL else YtFeedItem.KIND_VIDEO
+        FeedSession(scope, log) { continuation ->
+            val page = graph.engines.extractChannelDetail("/feed/subscriptions", continuation = continuation, logger = log)
+            page.copy(
+                sections = if (shows) {
+                    val remoteShows = page.sections.flatMap { section -> section.items.filter { it.kind == kind } }
+                    listOf(YtSection(items = (remoteShows + localShows).distinctBy { it.id }, layout = YtSection.LAYOUT_GRID))
+                } else {
+                    page.sections.mapNotNull { section ->
+                        val items = section.items.filter { it.kind == kind }
+                        if (items.isEmpty()) null else section.copy(items = items, collapsible = false)
+                    }
+                },
+                continuation = if (shows) null else page.continuation,
+            )
+        }.also { it.pager.refresh() }
+    }
+    DisposableEffect(session) { onDispose { session.close() } }
+    PodcastFeedContent(session, coordinator, shows, onOpen, onDeeplink)
+}
+
+@Composable
+private fun LocalSubscriptionFeed(
+    graph: AppGraph,
+    coordinator: PlaybackCoordinator,
+    channels: List<YtFeedItem>,
+    shows: Boolean,
+    onLogin: () -> Unit,
+    onOpen: (YtFeedItem) -> Unit,
+    onDeeplink: (String, String?) -> Unit,
+) {
+    if (channels.isEmpty() && shows && !graph.guest) {
+        Column(Modifier.fillMaxSize()) {
+            PodcastFeedHeading(shows)
+            LoginPreface(onLogin)
+        }
+        return
+    }
+    val scope = rememberCoroutineScope()
+    val session = remember(shows, channels) {
+        val log = graph.logger?.fork("LocalPodcasts")
+        FeedSession(scope, log) {
+            if (shows) {
+                YtFeedPage(sections = listOf(YtSection(items = channels, layout = YtSection.LAYOUT_GRID)))
+            } else {
+                val sections = channels.mapNotNull { channel ->
+                    val url = requireNotNull(channel.url)
+                    val home = graph.engines.extractChannelDetail(url, logger = log)
+                    val videos = home.pageTabs.firstOrNull { it.url?.substringBefore('?')?.endsWith("/videos") == true }
+                    val page = videos?.url?.let { graph.engines.extractChannelDetail(it, logger = log) } ?: home
+                    val episodes = page.sections.flatMap { it.items }
+                        .filter { it.kind == YtFeedItem.KIND_VIDEO && (it.channelId == null || it.channelId == channel.id) }
+                        .distinctBy { it.id }
+                        .map { it.copy(channelTitle = it.channelTitle ?: channel.title) }
+                    if (episodes.isEmpty()) null else YtSection(
+                        header = io.ymusic.dynamicengine.yt.YtSectionHeader(title = channel.title),
+                        items = episodes,
+                    )
+                }
+                YtFeedPage(sections)
+            }
+        }.also { it.pager.refresh() }
+    }
+    DisposableEffect(session) { onDispose { session.close() } }
+    PodcastFeedContent(session, coordinator, shows, onOpen, onDeeplink)
+}
+
+@Composable
+private fun PodcastNavigationBar(section: AppSection, onSelect: (AppSection) -> Unit) {
+    NavigationBar(
+        modifier = Modifier.clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        windowInsets = WindowInsets(0),
+    ) {
+        val destinations = listOf(
+            Triple(Res.string.section_podcasts, Icons.Default.Headphones, AppSection.Podcasts),
+            Triple(Res.string.section_episodes, Icons.AutoMirrored.Outlined.QueueMusic, AppSection.Episodes),
+            Triple(Res.string.section_discover, AppSection.Discover.icon, AppSection.Discover),
+            Triple(Res.string.section_profile, Icons.Outlined.Person, AppSection.Settings),
+        )
+        destinations.forEach { (label, icon, target) ->
+            NavigationBarItem(
+                selected = section == target,
+                colors = NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer),
+                onClick = { onSelect(target) },
+                icon = { Icon(icon, contentDescription = null) },
+                label = { Text(stringResource(label)) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun PodcastFeedHeading(shows: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    val lilac = if (DesignColors.isDark) Color(0xFF583767) else Color(0xFFF1D9F1)
+    val peach = if (DesignColors.isDark) Color(0xFF6C4352) else Color(0xFFFFD6C8)
+    Row(
+        Modifier.fillMaxWidth().padding(start = 22.dp, end = 14.dp, top = 8.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(if (shows) Res.string.section_podcasts else Res.string.section_episodes),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Black,
+                color = colors.onSurface,
+            )
+            Text(
+                stringResource(if (shows) Res.string.section_subscribed_channels else Res.string.ytmusic_tab_new_releases),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant,
+            )
+        }
+        Box(Modifier.size(width = 136.dp, height = if (shows) 100.dp else 78.dp), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.fillMaxSize()) {
+                drawOval(lilac, size = androidx.compose.ui.geometry.Size(size.width * 0.92f, size.height))
+                drawOval(
+                    peach,
+                    topLeft = androidx.compose.ui.geometry.Offset(size.width * 0.48f, size.height * 0.12f),
+                    size = androidx.compose.ui.geometry.Size(size.width * 0.52f, size.height * 0.76f),
+                )
+            }
+            if (shows) {
+                Icon(
+                    Icons.Default.Headphones, null,
+                    Modifier.size(70.dp).rotate(-12f), tint = colors.onPrimaryContainer,
+                )
+                Icon(
+                    Icons.Default.PlayArrow, null,
+                    Modifier.align(Alignment.BottomEnd).offset(x = (-16).dp, y = (-12).dp)
+                        .size(37.dp).clip(RoundedCornerShape(12.dp)).background(colors.primary).padding(6.dp),
+                    tint = colors.onPrimary,
+                )
+            } else {
+                Icon(
+                    Icons.Default.PlayArrow, null,
+                    Modifier.align(Alignment.CenterStart).offset(x = 22.dp)
+                        .size(54.dp).clip(CircleShape).background(colors.primary).padding(10.dp),
+                    tint = colors.onPrimary,
+                )
+                Icon(Icons.Outlined.GraphicEq, null, Modifier.align(Alignment.CenterEnd).padding(end = 8.dp).size(38.dp), tint = colors.onPrimaryContainer)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PodcastFeedContent(
+    session: FeedSession,
+    coordinator: PlaybackCoordinator,
+    shows: Boolean,
+    onOpen: (YtFeedItem) -> Unit,
+    onDeeplink: (String, String?) -> Unit,
+) {
+    val library = coordinator.graph.localPodcasts
+    var filter by rememberSaveable { mutableStateOf(EpisodeFilter.Recent) }
+    var showQuery by rememberSaveable { mutableStateOf("") }
+    val starredRecords by remember(library) { library.episodes(EpisodeMark.Starred) }.collectAsStateWithLifecycle()
+    val laterRecords by remember(library) { library.episodes(EpisodeMark.ListenLater) }.collectAsStateWithLifecycle()
+    val finishedRecords by remember(library) { library.episodes(EpisodeMark.Finished) }.collectAsStateWithLifecycle()
+    val archiveRecords by remember(library) { library.episodes(EpisodeMark.Archived) }.collectAsStateWithLifecycle()
+    val archived = remember(library, archiveRecords) { library.episodeItems(archiveRecords) }
+    val archivedIds = remember(archived) { archived.mapTo(mutableSetOf()) { it.id } }
+    val starred = remember(library, starredRecords, archivedIds) { library.episodeItems(starredRecords).filterNot { it.id in archivedIds } }
+    val later = remember(library, laterRecords, archivedIds) { library.episodeItems(laterRecords).filterNot { it.id in archivedIds } }
+    val finished = remember(library, finishedRecords) { library.episodeItems(finishedRecords).map { it.id }.toSet() }
+    val settings = coordinator.graph.settings
+    val scope = rememberCoroutineScope()
+    val grid by remember(settings) { settings.flow(AppSettings.podcastGrid) }.collectAsStateWithLifecycle()
+    val gridColumns by remember(settings) { settings.flow(AppSettings.podcastGridColumns) }.collectAsStateWithLifecycle()
+    val pinned by library.pinned.collectAsStateWithLifecycle()
+    Column(Modifier.fillMaxSize()) {
+        PodcastFeedHeading(shows)
+        var showLibraryOptions by rememberSaveable { mutableStateOf(false) }
+        val chipColors = FilterChipDefaults.filterChipColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            selectedContainerColor = MaterialTheme.colorScheme.primary,
+            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+        )
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (shows) {
+                FilterChip(
+                    selected = !grid,
+                    shape = CircleShape,
+                    border = null,
+                    colors = chipColors,
+                    onClick = { scope.launch { settings.put(AppSettings.podcastGrid, false) } },
+                    label = { Text(stringResource(Res.string.podcast_list)) },
+                )
+                for (columns in 2..3) {
+                    FilterChip(
+                        selected = grid && gridColumns == columns,
+                        shape = CircleShape,
+                        border = null,
+                        colors = chipColors,
+                        onClick = {
+                            scope.launch {
+                                settings.put(AppSettings.podcastGridColumns, columns)
+                                settings.put(AppSettings.podcastGrid, true)
+                            }
+                        },
+                        label = { Text("${stringResource(Res.string.podcast_grid)} · $columns") },
+                    )
+                }
+
+                FilterChip(
+                    selected = showLibraryOptions,
+                    onClick = { showLibraryOptions = !showLibraryOptions },
+                    label = { Text(stringResource(Res.string.podcast_search_followed)) },
+                    border = null,
+                    shape = CircleShape,
+                    colors = chipColors,
+                )
+            } else {
+                listOf(
+                    EpisodeFilter.Unplayed, EpisodeFilter.Recent, EpisodeFilter.Starred, EpisodeFilter.ListenLater,
+                    EpisodeFilter.InProgress, EpisodeFilter.Downloaded, EpisodeFilter.Finished, EpisodeFilter.Archived,
+                ).forEach { option ->
+                    FilterChip(
+                        selected = option == filter,
+                        shape = CircleShape,
+                        border = null,
+                        colors = chipColors,
+                        onClick = { filter = option },
+                        label = { Text(stringResource(option.label)) },
+                    )
+                }
+            }
+        }
+        if (shows && showLibraryOptions) {
+            OutlinedTextField(
+                value = showQuery,
+                onValueChange = { showQuery = it },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                label = { Text(stringResource(Res.string.podcast_search_followed)) },
+                shape = RoundedCornerShape(24.dp),
+                singleLine = true,
+            )
+        }
+        if (!shows && filter == EpisodeFilter.Downloaded) {
+            DownloadedEpisodes(coordinator)
+        } else if (!shows && filter == EpisodeFilter.Starred) {
+            SavedEpisodes(coordinator, starred)
+        } else if (!shows && filter == EpisodeFilter.ListenLater) {
+            SavedEpisodes(coordinator, later)
+        } else if (!shows && filter == EpisodeFilter.Archived) {
+            SavedEpisodes(coordinator, archived)
+        } else {
+            FeedList(
+                session.pager,
+                coordinator,
+                onOpen = onOpen,
+                onPlayItem = coordinator::playEpisode,
+                listState = session.listState,
+                onDeeplink = onDeeplink,
+                forceGrid = shows && grid,
+                podcastGridColumns = gridColumns.takeIf { shows && grid },
+                forceList = shows && !grid,
+                episodeSwipeActions = !shows,
+                itemOrder = if (shows) { items ->
+                    items.sortedBy { it.id !in pinned }
+                } else null,
+                itemFilter = if (shows) {
+                    { item -> item.title.contains(showQuery.trim(), ignoreCase = true) }
+                } else { item ->
+                    val percent = item.watchedPercent ?: 0
+                    item.id !in archivedIds && when (filter) {
+                        EpisodeFilter.Recent -> true
+                        EpisodeFilter.Unplayed -> percent == 0 && item.id !in finished
+                        EpisodeFilter.InProgress -> percent in 1..99 && item.id !in finished
+                        EpisodeFilter.Starred -> false
+                        EpisodeFilter.ListenLater -> false
+                        EpisodeFilter.Finished -> percent == 100 || item.id in finished
+                        EpisodeFilter.Downloaded, EpisodeFilter.Archived -> false
+                    }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun SavedEpisodes(coordinator: PlaybackCoordinator, episodes: List<YtFeedItem>) {
+    val scope = rememberCoroutineScope()
+    val session = remember(episodes) {
+        FeedSession(scope, coordinator.graph.logger) {
+            YtFeedPage(sections = listOf(YtSection(items = episodes.asReversed())))
+        }.also { it.pager.refresh() }
+    }
+    DisposableEffect(session) { onDispose { session.close() } }
+    FeedList(session.pager, coordinator, onPlayItem = coordinator::playEpisode, episodeSwipeActions = true)
+}
+
+@Composable
+private fun DownloadedEpisodes(coordinator: PlaybackCoordinator) {
+    val graph = coordinator.graph
+    val service = graph.downloads
+    if (service == null) {
+        CenteredBox { Text(stringResource(Res.string.downloads_unavailable)) }
+        return
+    }
+    val scope = rememberCoroutineScope()
+    var retry by remember { mutableIntStateOf(0) }
+    var error by remember(retry) { mutableStateOf<String?>(null) }
+    val tasks by remember(service, retry) {
+        DownloadTasksAggregator(service::snapshot, service.changes).tasks.catch { failure ->
+            graph.logger?.captureUnlessEnvironmental(failure, "podcast downloads failed to load")
+            error = failure.errorCode() ?: "E70081"
+        }
+    }.collectAsStateWithLifecycle(initialValue = null)
+    val completed = tasks?.filter { it.state == DownloadState.COMPLETED && it.fileUri != null }
+    val errorCode = error
+    when {
+        errorCode != null -> ErrorState(errorCode) { retry++ }
+        completed == null -> CenteredBox { CircularProgressIndicator() }
+        completed.isEmpty() -> EmptyState(stringResource(Res.string.downloads_empty_completed), onReload = null)
+        else -> LazyColumn(Modifier.fillMaxSize()) {
+            items(completed, key = { it.id }) { task ->
+                FeedListItem(
+                    item = YtFeedItem(
+                        kind = YtFeedItem.KIND_VIDEO,
+                        id = task.videoId,
+                        title = task.title,
+                        subtitleLine1 = task.artist,
+                        thumbs = listOfNotNull(task.thumbnailUrl?.let { YtThumb(it) }),
+                    ),
+                    actions = ItemActions(emptyList()),
+                    onClick = { scope.launch { coordinator.playDownloads(completed, task.id) } },
+                    wide = true,
+                )
+            }
+        }
+    }
+}
+
+private enum class EpisodeFilter(val label: StringResource) {
+    Recent(Res.string.ytmusic_tab_new_releases),
+    Unplayed(Res.string.podcast_unplayed),
+    InProgress(Res.string.podcast_in_progress),
+    Starred(Res.string.podcast_starred),
+    ListenLater(Res.string.podcast_listen_later),
+    Finished(Res.string.podcast_finished),
+    Downloaded(Res.string.a11y_downloaded),
+    Archived(Res.string.podcast_archived),
+}
+
+@Composable
 private fun DiscoverFeed(
     graph: AppGraph,
     coordinator: PlaybackCoordinator,
@@ -1602,9 +2071,11 @@ private fun DiscoverFeed(
                     val log = graph.logger?.fork(tab.name)
                     val home: suspend (String?, Boolean) -> YtFeedPage = { continuation, refresh ->
                         val page = graph.engines.extractHomeFeed(continuation = continuation, logger = log, refresh = refresh)
-                        // Home is a music app's front door: music first (per section —
-                        // reordering across sections would tear headers off their items).
-                        page.copy(sections = page.sections.map { it.copy(items = rankMusicFirst(it.items)) })
+                        page.copy(
+                            sections = page.sections.map { section ->
+                                section.copy(items = section.items.sortedBy { it.musicVideo || it.album })
+                            },
+                        )
                     }
                     FeedSession(
                         scope,

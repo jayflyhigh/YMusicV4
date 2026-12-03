@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -14,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import io.ymusic.dynamicengine.yt.YtThumb
 import io.ymusic.imageloader.AsyncImage
@@ -61,10 +63,11 @@ internal fun BoxScope.ThumbImage(
 internal fun BoxScope.ArtImage(
     url: String?,
     shape: Shape,
+    contentScale: ContentScale = ContentScale.Fit,
     placeholder: (@Composable BoxScope.() -> Unit)? = null,
 ) {
     val request = url?.let(::artRequestSources)
-    ImageLayer(request?.first, request?.second.orEmpty(), shape, placeholder)
+    ImageLayer(request?.first, request?.second.orEmpty(), shape, placeholder, contentScale)
 }
 
 @Composable
@@ -73,6 +76,7 @@ private fun BoxScope.ImageLayer(
     sources: List<ImageSource>,
     shape: Shape,
     placeholder: (@Composable BoxScope.() -> Unit)?,
+    contentScale: ContentScale = ContentScale.Fit,
 ) {
     val loader = LocalImageLoader.current
     if (key == null || sources.isEmpty() || loader == null) {
@@ -88,8 +92,19 @@ private fun BoxScope.ImageLayer(
         key,
         sources,
         contentDescription = null,
-        modifier = Modifier.matchParentSize().clip(shape),
-        contentScale = ContentScale.Crop,
+        modifier = Modifier.matchParentSize().clip(shape).then(
+            if (shape == CircleShape && contentScale == ContentScale.Fit) {
+                Modifier.layout { measurable, constraints ->
+                    // A centered square of this size fits inside the circle without losing its corners.
+                    val width = constraints.maxWidth
+                    val height = constraints.maxHeight
+                    val side = (minOf(width, height) * 0.70710677f).toInt()
+                    val image = measurable.measure(androidx.compose.ui.unit.Constraints.fixed(side, side))
+                    layout(width, height) { image.place((width - side) / 2, (height - side) / 2) }
+                }
+            } else Modifier,
+        ),
+        contentScale = contentScale,
         placeholder = placeholder,
     )
 }

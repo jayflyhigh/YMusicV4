@@ -262,7 +262,7 @@
     <string name="settings_show_fps_hint">Şimdi Çalıyor videosunun üzerinde saniyedeki kare sayısını gösterir. Duraklatıldığında veya ekrandan çıktığınızda ölçüm durur.</string>
     <string name="settings_licenses">Açık kaynak lisansları</string>
     <string name="settings_terms">Koşullar ve gizlilik</string>
-    <string name="settings_licenses_intro">YMusic, GNU GPL v3.0 kapsamında açık kaynaklıdır. Şu bileşenleri içerir:</string>
+    <string name="settings_licenses_intro">PodcastPipe, GNU GPL v3.0 kapsamında açık kaynaklıdır. Şu bileşenleri içerir:</string>
 
     <!-- Feedback -->
     <string name="feedback_intro">Neyin ters gittiğini ya da ne görmek istediğini GitHub’da veya e-postayla bize anlat. Günlüklerini bulup yanıt verebilmemiz için aşağıdaki anonim bilgilerini ekle.</string>
@@ -278,7 +278,7 @@
     <string name="feedback_github_hint">Herkese açık. Hatalar ve fikirler için en iyisi — başkaları takip edip ekleme yapabilir.</string>
     <string name="feedback_email_title">%1$s adresine e-posta gönder</string>
     <string name="feedback_email_hint">Gizli. Hesap veya kişisel sorular için en iyisi.</string>
-    <string name="feedback_email_subject">YMusic geri bildirimi</string>
+    <string name="feedback_email_subject">PodcastPipe geri bildirimi</string>
     <string name="feedback_prefilled_note">İkisi de bilgiler önceden doldurulmuş olarak açılır. Eksikse yapıştır — onsuz yardımcı olamayız.</string>
     <string name="feedback_reports_off_title">Anonim raporlar kapalı</string>
     <string name="feedback_reports_off_message">Sorununu incelemek için bu uygulamanın günlüklerine ihtiyacımız var. Devam’a dokun; YMusic anonim raporları yeniden açıp günlükleri gönderir.</string>
@@ -339,7 +339,7 @@
 
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">YouTube ile giriş yap</string>
-    <string name="signin_preface_subtitle">ve YMusic içinde tüm YouTube özelliklerini kullanın</string>
+    <string name="signin_preface_subtitle">ve PodcastPipe içinde tüm YouTube özelliklerini kullanın</string>
     <string name="signin_enables">Giriş yaparak şunları kullanabilirsiniz:</string>
     <string name="signin_feature_home">Kişiselleştirilmiş YouTube ana sayfa akışı</string>
     <string name="signin_feature_subscriptions">Abonelikler akışı</string>
@@ -697,4 +697,33 @@
     <string name="downloads_cancel_selected_message">Şimdiye kadar indirilenler silinecek.</string>
     <string name="downloads_cancel_selected_keep">Koru</string>
     <string name="data_dir_unusable">YMusic veri klasörünü (%1$s) açamıyor. Bunun yazabildiğiniz bir klasör olduğundan emin olun, ardından YMusic'i yeniden açın. (%2$s)</string>
+    <string name="section_podcasts">Podcasts</string>
+    <string name="section_episodes">Episodes</string>
+    <string name="section_profile">Profile</string>
+    <string name="podcast_video">Video</string>
+    <string name="podcast_forward_seconds">Forward %1$d seconds</string>
+    <string name="podcast_rewind_seconds">Rewind %1$d seconds</string>
+    <string name="podcast_starred">Starred</string>
+    <string name="podcast_listen_later">Listen Later</string>
+    <string name="podcast_finished">Finished</string>
+    <string name="podcast_unplayed">Unplayed</string>
+    <string name="podcast_in_progress">In Progress</string>
+    <string name="podcast_listening_stats">Listening statistics</string>
+    <string name="podcast_listening_minutes">Listening time in minutes: %1$d</string>
+    <string name="podcast_marked_finished">Episodes marked finished: %1$d</string>
+    <string name="podcast_grid">Grid</string>
+    <string name="podcast_list">List</string>
+    <string name="podcast_pin">Pinned</string>
+    <string name="podcast_search_followed">Search followed podcasts</string>
+    <string name="podcast_account">YouTube account</string>
+    <string name="podcast_listening_history">Listening history</string>
+    <string name="podcast_chapters">Chapters</string>
+    <string name="podcast_previous_chapter">Previous chapter</string>
+    <string name="podcast_next_chapter">Next chapter</string>
+    <string name="podcast_channel_shuffle">Shuffle channel</string>
+    <string name="podcast_channel_years">Shuffle by year</string>
+    <string name="podcast_channel_loading">Looking up upload years…</string>
+    <string name="podcast_channel_empty">No channel videos available to shuffle</string>
+    <string name="podcast_channel_years_missing">No upload years are available</string>
+    <string name="podcast_archived">Arşivlenenler</string>
 </resources>

@@ -1,6 +1,7 @@
 package io.ymusic.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -76,6 +77,8 @@ internal fun SleepTimerButton(
     offTint: Color = DesignColors.InkMuted,
     iconSize: Dp = 24.dp,
     hitSize: Dp = 40.dp,
+    modifier: Modifier = Modifier,
+    showLabel: Boolean = false,
     onChoose: (SleepChoice) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -85,14 +88,22 @@ internal fun SleepTimerButton(
         afterCurrent -> stringResource(Res.string.sleep_pausing_after_track)
         else -> null
     }
-    ActionIcon(
-        painterResource(Res.drawable.ic_sleep_timer),
-        listOfNotNull(stringResource(Res.string.cd_sleep_timer), armed).joinToString(", "),
-        iconSize = iconSize,
-        hitSize = hitSize,
-        tint = if (sleepMs != null || afterCurrent) DesignColors.Accent else offTint,
-        onClick = { open = true },
-    )
+    val label = stringResource(Res.string.cd_sleep_timer)
+    val icon = painterResource(Res.drawable.ic_sleep_timer)
+    val tint = if (armed != null) DesignColors.Accent else offTint
+    val description = listOfNotNull(label, armed).joinToString(", ")
+    if (showLabel) {
+        Column(
+            modifier.a11yActionLabel(description).clickable { open = true },
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Icon(icon, null, Modifier.size(22.dp), tint = tint)
+            Text(label, color = offTint, style = MaterialTheme.typography.labelSmall)
+        }
+    } else {
+        ActionIcon(icon, description, modifier = modifier, iconSize = iconSize, hitSize = hitSize, tint = tint, onClick = { open = true })
+    }
     if (open) {
         SleepTimerDialog(
             sleepMs = sleepMs,

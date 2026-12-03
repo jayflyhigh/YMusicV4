@@ -257,7 +257,7 @@
     <string name="settings_show_fps_hint">Paparkan bingkai sesaat di atas video Sedang Dimainkan. Pensampelan berhenti apabila dijeda atau anda meninggalkan skrin itu.</string>
     <string name="settings_licenses">Lesen sumber terbuka</string>
     <string name="settings_terms">Terma &amp; privasi</string>
-    <string name="settings_licenses_intro">YMusic ialah sumber terbuka di bawah GNU GPL v3.0. Ia mengandungi komponen berikut:</string>
+    <string name="settings_licenses_intro">PodcastPipe ialah sumber terbuka di bawah GNU GPL v3.0. Ia mengandungi komponen berikut:</string>
 
     <!-- Feedback -->
     <string name="feedback_intro">Beritahu kami apa yang tidak kena atau apa yang anda mahu lihat, di GitHub atau melalui e-mel. Sertakan maklumat tanpa nama anda di bawah supaya kami dapat mencari log anda dan membalas.</string>
@@ -273,7 +273,7 @@
     <string name="feedback_github_hint">Awam. Terbaik untuk pepijat dan idea — orang lain boleh mengikuti dan menambah.</string>
     <string name="feedback_email_title">E-mel %1$s</string>
     <string name="feedback_email_hint">Peribadi. Terbaik untuk soalan akaun atau peribadi.</string>
-    <string name="feedback_email_subject">Maklum balas YMusic</string>
+    <string name="feedback_email_subject">Maklum balas PodcastPipe</string>
     <string name="feedback_prefilled_note">Kedua-duanya dibuka dengan maklumat sudah diisi. Jika tiada, tampalkannya — tanpanya kami tidak dapat membantu.</string>
     <string name="feedback_reports_off_title">Laporan tanpa nama dimatikan</string>
     <string name="feedback_reports_off_message">Untuk menyiasat masalah anda, kami memerlukan log apl ini. Ketik Teruskan dan YMusic akan menghidupkan semula laporan tanpa nama dan menghantar log.</string>
@@ -334,7 +334,7 @@
 
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">Log masuk dengan YouTube</string>
-    <string name="signin_preface_subtitle">dan dapatkan semua ciri YouTube dalam YMusic</string>
+    <string name="signin_preface_subtitle">dan dapatkan semua ciri YouTube dalam PodcastPipe</string>
     <string name="signin_enables">Log masuk membolehkan:</string>
     <string name="signin_feature_home">Suapan utama YouTube yang diperibadikan</string>
     <string name="signin_feature_subscriptions">Suapan langganan</string>
@@ -684,4 +684,33 @@
     <string name="downloads_cancel_selected_message">Bahagian yang sudah dimuat turun akan dipadam.</string>
     <string name="downloads_cancel_selected_keep">Kekalkan</string>
     <string name="data_dir_unusable">YMusic tidak dapat membuka folder datanya, %1$s. Pastikan ia folder yang boleh anda tulis, kemudian buka YMusic semula. (%2$s)</string>
+    <string name="section_podcasts">Podcasts</string>
+    <string name="section_episodes">Episodes</string>
+    <string name="section_profile">Profile</string>
+    <string name="podcast_video">Video</string>
+    <string name="podcast_forward_seconds">Forward %1$d seconds</string>
+    <string name="podcast_rewind_seconds">Rewind %1$d seconds</string>
+    <string name="podcast_starred">Starred</string>
+    <string name="podcast_listen_later">Listen Later</string>
+    <string name="podcast_finished">Finished</string>
+    <string name="podcast_unplayed">Unplayed</string>
+    <string name="podcast_in_progress">In Progress</string>
+    <string name="podcast_listening_stats">Listening statistics</string>
+    <string name="podcast_listening_minutes">Listening time in minutes: %1$d</string>
+    <string name="podcast_marked_finished">Episodes marked finished: %1$d</string>
+    <string name="podcast_grid">Grid</string>
+    <string name="podcast_list">List</string>
+    <string name="podcast_pin">Pinned</string>
+    <string name="podcast_search_followed">Search followed podcasts</string>
+    <string name="podcast_account">YouTube account</string>
+    <string name="podcast_listening_history">Listening history</string>
+    <string name="podcast_chapters">Chapters</string>
+    <string name="podcast_previous_chapter">Previous chapter</string>
+    <string name="podcast_next_chapter">Next chapter</string>
+    <string name="podcast_channel_shuffle">Shuffle channel</string>
+    <string name="podcast_channel_years">Shuffle by year</string>
+    <string name="podcast_channel_loading">Looking up upload years…</string>
+    <string name="podcast_channel_empty">No channel videos available to shuffle</string>
+    <string name="podcast_channel_years_missing">No upload years are available</string>
+    <string name="podcast_archived">Diarkibkan</string>
 </resources>

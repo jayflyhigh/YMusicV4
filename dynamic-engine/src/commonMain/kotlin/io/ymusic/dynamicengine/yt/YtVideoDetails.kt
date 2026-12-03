@@ -24,6 +24,8 @@ data class YtVideoDetails(
     val commentsCount: String? = null,
     /** The first [extractComments] token; null = comments are off. */
     val commentsContinuation: String? = null,
+    val publicationDate: String? = null,
+    val chapters: List<YtChapter> = emptyList(),
 ) {
     companion object {
         const val LIKE = "LIKE"
@@ -31,6 +33,8 @@ data class YtVideoDetails(
         const val INDIFFERENT = "INDIFFERENT"
     }
 }
+
+data class YtChapter(val startMs: Long, val title: String)
 
 /** A headline stat rendered as [value] over [label] ("19M" / "Likes"). */
 data class YtFactoid(val value: String, val label: String)

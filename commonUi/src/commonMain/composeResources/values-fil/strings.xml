@@ -262,7 +262,7 @@
     <string name="settings_show_fps_hint">Ipakita ang frames per second sa ibabaw ng video sa Now Playing. Humihinto ang sampling kapag naka-pause o umalis ka sa screen na iyon.</string>
     <string name="settings_licenses">Mga open source na lisensya</string>
     <string name="settings_terms">Mga tuntunin at privacy</string>
-    <string name="settings_licenses_intro">Open source ang YMusic sa ilalim ng GNU GPL v3.0. Kasama rito ang mga component na ito:</string>
+    <string name="settings_licenses_intro">Open source ang PodcastPipe sa ilalim ng GNU GPL v3.0. Kasama rito ang mga component na ito:</string>
 
     <!-- Feedback -->
     <string name="feedback_intro">Sabihin sa amin kung ano ang nagkaproblema o kung ano ang gusto mong makita, sa GitHub o sa email. Isama ang iyong anonymous na impormasyon sa ibaba para mahanap namin ang iyong mga log at makasagot kami.</string>
@@ -278,7 +278,7 @@
     <string name="feedback_github_hint">Pampubliko. Pinakamainam para sa mga bug at ideya — puwedeng sumubaybay at magdagdag ang iba.</string>
     <string name="feedback_email_title">Mag-email sa %1$s</string>
     <string name="feedback_email_hint">Pribado. Pinakamainam para sa mga tanong tungkol sa account o personal.</string>
-    <string name="feedback_email_subject">Feedback sa YMusic</string>
+    <string name="feedback_email_subject">Feedback sa PodcastPipe</string>
     <string name="feedback_prefilled_note">Pareho silang nagbubukas nang may nakalagay nang impormasyon. Kung wala ito, i-paste ito — hindi kami makakatulong kung wala ito.</string>
     <string name="feedback_reports_off_title">Naka-off ang mga anonymous na report</string>
     <string name="feedback_reports_off_message">Para masuri ang problema mo, kailangan namin ang mga log ng app na ito. I-tap ang Magpatuloy at ibabalik ng YMusic ang mga anonymous na report at ipapadala ang mga log.</string>
@@ -339,7 +339,7 @@
 
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">Mag-sign in gamit ang YouTube</string>
-    <string name="signin_preface_subtitle">at makuha ang lahat ng feature ng YouTube sa YMusic</string>
+    <string name="signin_preface_subtitle">at makuha ang lahat ng feature ng YouTube sa PodcastPipe</string>
     <string name="signin_enables">Kapag nag-sign in, magagamit mo ang:</string>
     <string name="signin_feature_home">Personalized na YouTube home feed</string>
     <string name="signin_feature_subscriptions">Feed ng mga subscription</string>
@@ -697,4 +697,33 @@
     <string name="downloads_cancel_selected_message">Buburahin ang na-download na sa ngayon.</string>
     <string name="downloads_cancel_selected_keep">Panatilihin</string>
     <string name="data_dir_unusable">Hindi mabuksan ng YMusic ang data folder nito, %1$s. Tiyaking folder ito na kaya mong sulatan, pagkatapos ay buksan muli ang YMusic. (%2$s)</string>
+    <string name="section_podcasts">Podcasts</string>
+    <string name="section_episodes">Episodes</string>
+    <string name="section_profile">Profile</string>
+    <string name="podcast_video">Video</string>
+    <string name="podcast_forward_seconds">Forward %1$d seconds</string>
+    <string name="podcast_rewind_seconds">Rewind %1$d seconds</string>
+    <string name="podcast_starred">Starred</string>
+    <string name="podcast_listen_later">Listen Later</string>
+    <string name="podcast_finished">Finished</string>
+    <string name="podcast_unplayed">Unplayed</string>
+    <string name="podcast_in_progress">In Progress</string>
+    <string name="podcast_listening_stats">Listening statistics</string>
+    <string name="podcast_listening_minutes">Listening time in minutes: %1$d</string>
+    <string name="podcast_marked_finished">Episodes marked finished: %1$d</string>
+    <string name="podcast_grid">Grid</string>
+    <string name="podcast_list">List</string>
+    <string name="podcast_pin">Pinned</string>
+    <string name="podcast_search_followed">Search followed podcasts</string>
+    <string name="podcast_account">YouTube account</string>
+    <string name="podcast_listening_history">Listening history</string>
+    <string name="podcast_chapters">Chapters</string>
+    <string name="podcast_previous_chapter">Previous chapter</string>
+    <string name="podcast_next_chapter">Next chapter</string>
+    <string name="podcast_channel_shuffle">Shuffle channel</string>
+    <string name="podcast_channel_years">Shuffle by year</string>
+    <string name="podcast_channel_loading">Looking up upload years…</string>
+    <string name="podcast_channel_empty">No channel videos available to shuffle</string>
+    <string name="podcast_channel_years_missing">No upload years are available</string>
+    <string name="podcast_archived">Naka-archive</string>
 </resources>

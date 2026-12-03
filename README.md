@@ -1,3 +1,31 @@
+# PodcastPipe
+
+An Android-first, audio-first podcast client powered by YouTube, built on the YMusic V4 Kotlin and Compose codebase.
+
+## Development status
+
+The Podcasts tab combines channels followed on a connected YouTube account with shows followed on the device. It supports two- and three-column artwork grids, a list view, search, alphabetical sorting, and pinning. Episodes offers one-tap playback, upload dates and listening progress where available, offline downloads, and Starred, Listen Later, and Archived collections.
+
+Episodes open in audio mode. The full player can switch to video and shows the full thumbnail, episode details, chapter markers, and a chapter picker. Channel shuffle plays a random episode from the channel or a selected upload year. Profile contains skip interval controls and a summary of recorded listening time and recently tracked top shows.
+
+Podcast folders, per-show automation, the extended statistics dashboard, advanced audio processing, and the full expressive redesign remain in development.
+
+## Build
+
+Run the **Android build** workflow on `new-podcast-design` and download the `android-apks` artifact. For a local debug build, use Java 21, the Android SDK and NDK, Node.js, and the FFmpeg packs pinned by the workflow.
+
+```sh
+./gradlew :androidApp:assembleDebug
+```
+
+For a local build using only the ARM64 FFmpeg pack, add `-Ppodcastpipe.androidAbis=arm64-v8a`.
+
+## Attribution and license
+
+PodcastPipe is derived from YMusic V4. Original author credits, copyright and license notices are retained. See [LICENSE](LICENSE).
+
+<details><summary>Original project documentation and credits</summary>
+
 <p align="center">
   <img src="desktopApp/ymusic.png" alt="YMusic logo" width="112" height="112">
 </p>
@@ -134,3 +162,5 @@ Nothing under `kmpCommon/` or `kmpHttp/` may depend on a GPL module.
 
 By contributing, you agree that your contribution is licensed under the same license as the
 directory it modifies.
+
+</details>

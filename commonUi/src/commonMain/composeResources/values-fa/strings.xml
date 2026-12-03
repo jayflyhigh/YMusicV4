@@ -262,7 +262,7 @@
     <string name="settings_show_fps_hint">نمایش تعداد فریم در ثانیه روی ویدیوی در حال پخش. نمونه‌برداری هنگام توقف یا خروج از آن صفحه متوقف می‌شود.</string>
     <string name="settings_licenses">مجوزهای متن‌باز</string>
     <string name="settings_terms">شرایط و حریم خصوصی</string>
-    <string name="settings_licenses_intro">YMusic متن‌باز و تحت مجوز GNU GPL v3.0 است. این برنامه شامل این اجزا است:</string>
+    <string name="settings_licenses_intro">PodcastPipe متن‌باز و تحت مجوز GNU GPL v3.0 است. این برنامه شامل این اجزا است:</string>
 
     <!-- Feedback -->
     <string name="feedback_intro">بگویید چه چیزی خراب شد یا دوست دارید چه چیزی ببینید، در GitHub یا با ایمیل. اطلاعات ناشناس زیر را هم بفرستید تا گزارش‌هایتان را پیدا کنیم و پاسخ دهیم.</string>
@@ -278,7 +278,7 @@
     <string name="feedback_github_hint">عمومی. بهترین گزینه برای اشکال‌ها و ایده‌ها — دیگران می‌توانند آن را دنبال کنند و به آن بیفزایند.</string>
     <string name="feedback_email_title">ایمیل به %1$s</string>
     <string name="feedback_email_hint">خصوصی. بهترین گزینه برای پرسش‌های مربوط به حساب یا شخصی.</string>
-    <string name="feedback_email_subject">بازخورد YMusic</string>
+    <string name="feedback_email_subject">بازخورد PodcastPipe</string>
     <string name="feedback_prefilled_note">هر دو با اطلاعاتِ از پیش پرشده باز می‌شوند. اگر نبود، آن را جای‌گذاری کنید — بدون آن نمی‌توانیم کمک کنیم.</string>
     <string name="feedback_reports_off_title">گزارش‌های ناشناس خاموش است</string>
     <string name="feedback_reports_off_message">برای بررسی مشکل شما به گزارش‌های ثبت این برنامه نیاز داریم. روی ادامه بزنید تا YMusic گزارش‌های ناشناس را دوباره روشن کند و گزارش‌های ثبت را بفرستد.</string>
@@ -339,7 +339,7 @@
 
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">ورود با YouTube</string>
-    <string name="signin_preface_subtitle">و همه امکانات YouTube را در YMusic داشته باشید</string>
+    <string name="signin_preface_subtitle">و همه امکانات YouTube را در PodcastPipe داشته باشید</string>
     <string name="signin_enables">ورود این امکانات را فعال می‌کند:</string>
     <string name="signin_feature_home">صفحه اصلی شخصی‌سازی‌شده YouTube</string>
     <string name="signin_feature_subscriptions">فید اشتراک‌ها</string>
@@ -697,4 +697,33 @@
     <string name="downloads_cancel_selected_message">آنچه تاکنون دانلود شده حذف می‌شود.</string>
     <string name="downloads_cancel_selected_keep">نگه داشتن</string>
     <string name="data_dir_unusable">YMusic نمی‌تواند پوشهٔ داده‌های خود، %1$s، را باز کند. مطمئن شوید که پوشه‌ای است که می‌توانید در آن بنویسید، سپس دوباره YMusic را باز کنید. (%2$s)</string>
+    <string name="section_podcasts">Podcasts</string>
+    <string name="section_episodes">Episodes</string>
+    <string name="section_profile">Profile</string>
+    <string name="podcast_video">Video</string>
+    <string name="podcast_forward_seconds">Forward %1$d seconds</string>
+    <string name="podcast_rewind_seconds">Rewind %1$d seconds</string>
+    <string name="podcast_starred">Starred</string>
+    <string name="podcast_listen_later">Listen Later</string>
+    <string name="podcast_finished">Finished</string>
+    <string name="podcast_unplayed">Unplayed</string>
+    <string name="podcast_in_progress">In Progress</string>
+    <string name="podcast_listening_stats">Listening statistics</string>
+    <string name="podcast_listening_minutes">Listening time in minutes: %1$d</string>
+    <string name="podcast_marked_finished">Episodes marked finished: %1$d</string>
+    <string name="podcast_grid">Grid</string>
+    <string name="podcast_list">List</string>
+    <string name="podcast_pin">Pinned</string>
+    <string name="podcast_search_followed">Search followed podcasts</string>
+    <string name="podcast_account">YouTube account</string>
+    <string name="podcast_listening_history">Listening history</string>
+    <string name="podcast_chapters">Chapters</string>
+    <string name="podcast_previous_chapter">Previous chapter</string>
+    <string name="podcast_next_chapter">Next chapter</string>
+    <string name="podcast_channel_shuffle">Shuffle channel</string>
+    <string name="podcast_channel_years">Shuffle by year</string>
+    <string name="podcast_channel_loading">Looking up upload years…</string>
+    <string name="podcast_channel_empty">No channel videos available to shuffle</string>
+    <string name="podcast_channel_years_missing">No upload years are available</string>
+    <string name="podcast_archived">بایگانی‌شده</string>
 </resources>

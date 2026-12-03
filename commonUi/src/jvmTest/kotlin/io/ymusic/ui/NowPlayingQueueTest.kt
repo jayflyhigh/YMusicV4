@@ -6,6 +6,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
@@ -60,6 +61,39 @@ class NowPlayingQueueTest {
                 val landed = player.queueState.value.items.indexOf(items[0])
                 assertEquals(player.moves.size, landed)
                 assertTrue(landed >= 2, "dragged two row-heights but landed at $landed")
+            }
+        } finally {
+            runBlocking { engines.close() }
+        }
+    }
+
+    @Test
+    fun compact_portrait_keeps_transport_and_shortcuts_in_view() {
+        val client = CannedHttp { request, _ -> textResponse(request, "{}", "application/json") }
+        val engines = DynamicEngineManager(client, appVersion = 1, jsSource = embeddedEngineJsSource())
+        val player = StubPlayer()
+        val episode = PlayableItem.LocalMedia("file:///episode.mp3", title = "Reference episode")
+        player.queueState.value = QueueState(items = listOf(episode), currentIndex = 0)
+        try {
+            runComposeUiTest {
+                setContent {
+                    val graph = AppGraph(settings = InMemorySettingsStore(), engines = engines, player = player, playerSurface = {})
+                    val coordinator = PlaybackCoordinator(graph, rememberCoroutineScope())
+                    Box(Modifier.requiredSize(360.dp, 560.dp)) {
+                        NowPlayingScreen(graph, coordinator, onClose = {})
+                    }
+                }
+                waitForIdle()
+
+                val title = onAllNodes(hasText("Reference episode")).onFirst().fetchSemanticsNode().boundsInRoot
+                val play = onAllNodes(hasText("Play") and hasClickAction()).onFirst().fetchSemanticsNode().boundsInRoot
+                assertTrue(play.top > title.bottom, "Play button must sit below the episode title")
+                for (label in listOf("Previous", "Rewind 15 seconds", "Play", "Forward 30 seconds", "Next")) {
+                    onAllNodes(hasText(label) and hasClickAction()).onFirst().assertIsDisplayed()
+                }
+                onAllNodes(hasText("Speed") and hasClickAction()).onFirst().assertIsDisplayed()
+                onAllNodes(hasText("Sleep timer", ignoreCase = true)).onFirst().assertIsDisplayed()
+                onAllNodes(hasText("Save")).onFirst().assertIsDisplayed()
             }
         } finally {
             runBlocking { engines.close() }

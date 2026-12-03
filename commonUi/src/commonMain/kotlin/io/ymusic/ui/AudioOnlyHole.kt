@@ -106,9 +106,10 @@ private class AudioOnlyMemo(var value: Boolean)
 internal fun AudioOnlyCover(
     url: String?,
     modifier: Modifier = Modifier,
+    background: Color = DesignColors.Placeholder,
 ) {
     Box(
-        modifier.clip(RectangleShape).background(DesignColors.Placeholder),
+        modifier.clip(RectangleShape).background(background),
         contentAlignment = Alignment.Center,
     ) {
         ArtImage(url, RectangleShape)
@@ -299,14 +300,26 @@ private fun PrefetchNextArt(player: Player, decodeSize: IntSize) {
 private fun artRequest(url: String, size: IntSize): ImageRequest = artImageRequest(url, size.width, size.height)
 
 @Composable
-private fun BoxScope.ArtImageLayer(bitmap: ImageBitmap?, alpha: () -> Float) {
+private fun BoxScope.ArtImageLayer(bitmap: ImageBitmap?, contentScale: ContentScale = ContentScale.Crop, alpha: () -> Float) {
     if (bitmap == null) return
     Image(
         bitmap,
         contentDescription = null,
         modifier = Modifier.matchParentSize().graphicsLayer { this.alpha = alpha() },
-        contentScale = ContentScale.Crop,
+        contentScale = contentScale,
     )
+}
+
+@Composable
+internal fun PodcastArtworkBackdrop(url: String?, modifier: Modifier = Modifier) {
+    val art = rememberArtTransition(url, IntSize(96, 96))
+    Box(modifier.clipToBounds().background(Brush.verticalGradient(listOf(Color(0xFF9B322F), Color(0xFF661B44), Color(0xFF3B162D))))) {
+        if (url != null && !art.failed) {
+            Box(Modifier.matchParentSize().graphicsLayer { alpha = 0.30f }.blur(40.dp)) {
+                ArtBackdrop(art)
+            }
+        }
+    }
 }
 
 /** The backdrop keeps the outgoing picture (dimmed) under the incoming one's fade-in. */
@@ -328,8 +341,8 @@ private fun BoxScope.ArtPlaceholder() {
 private fun BoxScope.ArtSquare(art: ArtTransition) {
     if (art.shading) ArtShade()
     if (art.failed) ArtPlaceholder()
-    ArtImageLayer(art.previous) { art.outAlpha.value }
-    ArtImageLayer(art.current) { art.inAlpha.value }
+    ArtImageLayer(art.previous, ContentScale.Fit) { art.outAlpha.value }
+    ArtImageLayer(art.current, ContentScale.Fit) { art.inAlpha.value }
 }
 
 /** A soft light band sweeping a dark square while the next picture is on its way — opaque, so the
@@ -364,14 +377,16 @@ internal fun PlayerSurfaceHole(
     modifier: Modifier = Modifier,
     fill: Boolean = false,
     wave: Boolean = true,
+    fitArtwork: Boolean = false,
     settings: SettingsStore? = null,
+    artworkBackground: Color = DesignColors.Placeholder,
 ) {
     val audioOnly = showsAudioOnly(player)
     Box(modifier) {
         VideoHole(player, surface, Modifier.fillMaxSize(), fill = fill)
         if (audioOnly) {
-            if (wave) AudioOnlyArtWave(player, artUrl, Modifier.fillMaxSize())
-            else AudioOnlyCover(artUrl, Modifier.fillMaxSize())
+            if (wave && !fitArtwork) AudioOnlyArtWave(player, artUrl, Modifier.fillMaxSize())
+            else AudioOnlyCover(artUrl, Modifier.fillMaxSize(), artworkBackground)
         } else if (settings != null) {
             FpsBadge(player, settings, Modifier.align(Alignment.TopStart).padding(8.dp))
         }

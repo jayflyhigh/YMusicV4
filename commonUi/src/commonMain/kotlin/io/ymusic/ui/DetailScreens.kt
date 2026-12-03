@@ -73,6 +73,9 @@ import io.ymusic.ui.resources.yt_playlist_removed_video
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.errorCode
@@ -375,7 +378,7 @@ class ChannelSession(
     private val graph: AppGraph,
     private val scope: CoroutineScope,
     val item: YtFeedItem,
-    initialUrl: String,
+    private val initialUrl: String,
     parentLog: Logger?,
     // Defaults to the WEB channel page; a YT Music artist reuses this whole screen but fetches its
     // page via ytmusic/browse instead (it returns no pageTabs, so the tab row simply never shows).
@@ -384,6 +387,7 @@ class ChannelSession(
     },
 ) {
     internal val log = parentLog?.fork("ChannelDetail", mapOf("url" to initialUrl))
+    internal val localPodcasts = graph.localPodcasts
 
     var url by mutableStateOf(initialUrl)
 
@@ -402,10 +406,55 @@ class ChannelSession(
     /** A failed subscribe/unsubscribe, for the screen to show once and clear. */
     var subscribeErrorCode by mutableStateOf<String?>(null)
 
+    internal val canShuffle = initialUrl.startsWith("/channel/")
+    private var initialPage: YtFeedPage? = null
+    internal val shuffleIndex = ChannelShuffleIndex(graph, scope, log, ::fetchShuffleUploads)
+
+    private fun channelUploads(page: YtFeedPage, channelId: String, allowMissingOwner: Boolean): List<YtFeedItem> =
+        page.sections.asSequence().flatMap { it.items.asSequence() }
+            .filter { video ->
+                video.kind == YtFeedItem.KIND_VIDEO && !video.live &&
+                    (video.channelId == channelId || allowMissingOwner && video.channelId == null)
+            }
+            .map { video -> if (video.channelTitle == null) video.copy(channelTitle = channelName) else video }
+            .toList()
+
+    private suspend fun fetchShuffleUploads(publish: (List<YtFeedItem>) -> Unit) = coroutineScope {
+        val first = initialPage ?: graph.engines.extractChannelDetail(initialUrl, logger = log)
+        val channelId = first.pageHeader?.channelId ?: item.channelId ?: item.id
+        val uploadTabs = first.pageTabs.mapNotNull { tab -> tab.url?.takeIf(::isUploadTab) }.distinct()
+        uploadTabs.ifEmpty { listOf(initialUrl) }.map { tab ->
+            async {
+                var page = if (tab == initialUrl) first else graph.engines.extractChannelDetail(tab, logger = log)
+                val tokens = mutableSetOf<String>()
+                while (true) {
+                    publish(channelUploads(page, channelId, allowMissingOwner = isUploadTab(tab)))
+                    val token = page.continuation ?: break
+                    check(tokens.add(token)) { "Channel upload pagination repeated a continuation" }
+                    page = graph.engines.extractChannelDetail(tab, continuation = token, logger = log)
+                }
+            }
+        }.awaitAll()
+        Unit
+    }
+
+    private fun isUploadTab(link: String): Boolean =
+        link.substringBefore('?').substringAfterLast('/') in setOf("videos", "streams")
+
     val feed = FeedSession(scope, log) { continuation ->
-        val page = fetch(url, continuation, log)
+        val pageUrl = url
+        val page = fetch(pageUrl, continuation, log)
+        if (pageUrl == initialUrl && continuation == null) initialPage = page
         page.pageHeader?.title?.let { channelName = it }
         page.pageHeader?.takeIf { it.channelId != null }?.let { subscribed = it.subscribed }
+        if (canShuffle) {
+            val channelId = page.pageHeader?.channelId ?: initialPage?.pageHeader?.channelId ?: item.channelId ?: item.id
+            shuffleIndex.acceptUploads(channelUploads(page, channelId, allowMissingOwner = isUploadTab(pageUrl)))
+            if (initialPage != null) {
+                shuffleIndex.prepareUploads()
+                shuffleIndex.prepareYears()
+            }
+        }
         val name = channelName ?: return@FeedSession page
         page.copy(
             sections = page.sections.map { section ->
@@ -422,14 +471,18 @@ class ChannelSession(
         feed.pager.refresh()
     }
 
-    fun toggleSubscription(channelId: String) {
-        val current = subscribed ?: return
+    fun toggleSubscription(channel: YtFeedItem) {
+        val current = subscribed
         if (subscribing) return
         subscribing = true
         scope.launch {
             try {
-                graph.engines.subscribeChannel(channelId, !current, log)
-                subscribed = !current
+                if (current == null) {
+                    localPodcasts.toggle(channel)
+                } else {
+                    graph.engines.subscribeChannel(channel.id, !current, log)
+                    subscribed = !current
+                }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Throwable) {
@@ -442,6 +495,7 @@ class ChannelSession(
     }
 
     fun close() {
+        shuffleIndex.close()
         feed.close()
     }
 }
@@ -464,9 +518,13 @@ fun ChannelDetailScreen(
     val item = s.item
     val state by s.feed.pager.state.collectAsStateWithLifecycle()
     val ready = state as? Pager.State.Ready
+    val localRecords by s.localPodcasts.records.collectAsStateWithLifecycle()
+    val localShows = remember(s, localRecords) { s.localPodcasts.shows(localRecords) }
 
     LaunchedEffect(ready?.pageTabs) {
-        ready?.pageTabs?.takeIf { it.isNotEmpty() }?.let { s.tabs = it }
+        ready?.pageTabs?.takeIf { it.isNotEmpty() }?.let { tabs ->
+            s.tabs = tabs.filterNot { it.url?.substringBefore('?')?.endsWith("/shorts") == true }
+        }
     }
     DisposableEffect(s.tabs) {
         val remove = GlobalShortcutActions.pushTabHandler { i ->
@@ -503,19 +561,34 @@ fun ChannelDetailScreen(
         // tabs (Videos / Shorts / …) start directly at their feed. Before tabs load, the page IS
         // the front tab.
         val onHomeTab = s.tabs.firstOrNull { it.url == s.url }?.home ?: true
-        FeedList(
-            s.feed.pager,
-            coordinator,
-            onOpen = onOpen,
-            // Loading is a bare spinner — the header waits for the page instead of rendering from the tapped item.
-            topContent = if (onHomeTab && ready != null) {
-                { ChannelHeader(ready?.pageHeader, fallback = item, s.subscribed, s.subscribing) { s.toggleSubscription(it) } }
-            } else {
-                null
-            },
-            listState = s.feed.listState,
-            onDeeplink = onDeeplink,
-        )
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            CompositionLocalProvider(LocalMiniPlayerInset provides if (s.canShuffle) 76.dp else 0.dp) {
+                FeedList(
+                    s.feed.pager,
+                    coordinator,
+                    onOpen = onOpen,
+                    // Loading is a bare spinner — the header waits for the page instead of rendering from the tapped item.
+                    topContent = if (onHomeTab && ready != null) {
+                        {
+                            ChannelHeader(
+                                ready.pageHeader,
+                                fallback = item,
+                                subscribed = s.subscribed ?: localShows.any { it.id == ready.pageHeader?.channelId },
+                                subscribing = s.subscribing,
+                                onToggleSubscription = s::toggleSubscription,
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                    listState = s.feed.listState,
+                    onDeeplink = onDeeplink,
+                )
+            }
+            if (s.canShuffle) {
+                ChannelShuffle(s, coordinator, Modifier.align(Alignment.BottomEnd).padding(16.dp))
+            }
+        }
     }
 }
 
@@ -527,7 +600,7 @@ private fun ChannelHeader(
     fallback: YtFeedItem,
     subscribed: Boolean?,
     subscribing: Boolean,
-    onToggleSubscription: (channelId: String) -> Unit,
+    onToggleSubscription: (YtFeedItem) -> Unit,
 ) {
     Column(Modifier.fillMaxWidth()) {
         val banner = header?.banner.orEmpty()
@@ -577,7 +650,11 @@ private fun ChannelHeader(
                 }
             }
             header?.channelId?.let { channelId ->
-                SubscribePill(subscribed, subscribing) { onToggleSubscription(channelId) }
+                SubscribePill(subscribed, subscribing) {
+                    onToggleSubscription(
+                        fallback.copy(id = channelId, title = header.title ?: fallback.title, thumbs = header.thumbs.ifEmpty { fallback.thumbs }),
+                    )
+                }
             }
         }
     }

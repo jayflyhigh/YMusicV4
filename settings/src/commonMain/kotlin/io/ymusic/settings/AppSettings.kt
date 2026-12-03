@@ -74,6 +74,11 @@ suspend fun SettingsStore.ensureUiLanguage(default: () -> String): String {
 }
 
 object AppSettings {
+    val podcastGrid = BoolSetting("podcasts.grid", false)
+    val podcastGridColumns = IntSetting("podcasts.gridColumns", 2)
+    val podcastRewindSeconds = IntSetting("podcasts.rewindSeconds", 15)
+    val podcastForwardSeconds = IntSetting("podcasts.forwardSeconds", 30)
+
     // The CONTENT locale (YouTube hl/gl) is deliberately absent: it lives in the engine
     // (yt/locale/apply + the engine's own ladder), not in app settings.
 

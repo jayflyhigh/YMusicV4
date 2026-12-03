@@ -257,7 +257,7 @@
     <string name="settings_show_fps_hint">在「現正播放」的影片上疊加顯示每秒影格數。暫停或離開該畫面時會停止取樣。</string>
     <string name="settings_licenses">開放原始碼授權</string>
     <string name="settings_terms">條款與隱私</string>
-    <string name="settings_licenses_intro">YMusic 以 GNU GPL v3.0 授權開放原始碼，包含以下元件：</string>
+    <string name="settings_licenses_intro">PodcastPipe 以 GNU GPL v3.0 授權開放原始碼，包含以下元件：</string>
 
     <!-- Feedback -->
     <string name="feedback_intro">透過 GitHub 或電子郵件告訴我們哪裡出了問題，或你希望看到什麼。請附上下方的匿名資訊，方便我們找到你的記錄並回覆。</string>
@@ -273,7 +273,7 @@
     <string name="feedback_github_hint">公開。最適合回報錯誤和提出想法 — 其他人可以追蹤並補充。</string>
     <string name="feedback_email_title">寄送電子郵件至 %1$s</string>
     <string name="feedback_email_hint">私人。最適合帳戶或個人問題。</string>
-    <string name="feedback_email_subject">YMusic 意見回饋</string>
+    <string name="feedback_email_subject">PodcastPipe 意見回饋</string>
     <string name="feedback_prefilled_note">兩種方式開啟時都會預先填好資訊。如果缺少，請貼上 — 沒有這些資訊我們無法協助。</string>
     <string name="feedback_reports_off_title">匿名報告已關閉</string>
     <string name="feedback_reports_off_message">為了調查你的問題，我們需要本應用程式的記錄。輕觸「繼續」，YMusic 會重新開啟匿名報告並傳送記錄。</string>
@@ -334,7 +334,7 @@
 
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">使用 YouTube 帳號登入</string>
-    <string name="signin_preface_subtitle">在 YMusic 中享有 YouTube 的所有功能</string>
+    <string name="signin_preface_subtitle">在 PodcastPipe 中享有 YouTube 的所有功能</string>
     <string name="signin_enables">登入後啟用：</string>
     <string name="signin_feature_home">個人化 YouTube 首頁動態</string>
     <string name="signin_feature_subscriptions">訂閱內容動態</string>
@@ -684,4 +684,33 @@
     <string name="downloads_cancel_selected_message">已下載的部分將會刪除。</string>
     <string name="downloads_cancel_selected_keep">保留</string>
     <string name="data_dir_unusable">YMusic 無法開啟其資料夾 %1$s。請確認這是你可以寫入的資料夾，然後重新開啟 YMusic。(%2$s)</string>
+    <string name="section_podcasts">Podcasts</string>
+    <string name="section_episodes">Episodes</string>
+    <string name="section_profile">Profile</string>
+    <string name="podcast_video">Video</string>
+    <string name="podcast_forward_seconds">Forward %1$d seconds</string>
+    <string name="podcast_rewind_seconds">Rewind %1$d seconds</string>
+    <string name="podcast_starred">Starred</string>
+    <string name="podcast_listen_later">Listen Later</string>
+    <string name="podcast_finished">Finished</string>
+    <string name="podcast_unplayed">Unplayed</string>
+    <string name="podcast_in_progress">In Progress</string>
+    <string name="podcast_listening_stats">Listening statistics</string>
+    <string name="podcast_listening_minutes">Listening time in minutes: %1$d</string>
+    <string name="podcast_marked_finished">Episodes marked finished: %1$d</string>
+    <string name="podcast_grid">Grid</string>
+    <string name="podcast_list">List</string>
+    <string name="podcast_pin">Pinned</string>
+    <string name="podcast_search_followed">Search followed podcasts</string>
+    <string name="podcast_account">YouTube account</string>
+    <string name="podcast_listening_history">Listening history</string>
+    <string name="podcast_chapters">Chapters</string>
+    <string name="podcast_previous_chapter">Previous chapter</string>
+    <string name="podcast_next_chapter">Next chapter</string>
+    <string name="podcast_channel_shuffle">Shuffle channel</string>
+    <string name="podcast_channel_years">Shuffle by year</string>
+    <string name="podcast_channel_loading">Looking up upload years…</string>
+    <string name="podcast_channel_empty">No channel videos available to shuffle</string>
+    <string name="podcast_channel_years_missing">No upload years are available</string>
+    <string name="podcast_archived">已封存</string>
 </resources>

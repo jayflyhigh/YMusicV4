@@ -3,7 +3,7 @@ name: Android build
 on:
   workflow_dispatch:
   push:
-    branches: [master, 'ci/**']
+    branches: [master, new-podcast-design, 'ci/**']
 
 permissions:
   contents: read
@@ -192,6 +192,18 @@ jobs:
       - name: Assemble release APKs
         working-directory: YMusicV4
         run: ./gradlew -Pproduction=true :androidApp:assembleRelease :engine-js:closureJs :engine-js:closurePlayerJs
+      - name: Verify APK signatures
+        working-directory: YMusicV4
+        shell: bash
+        run: |
+          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          [ -x "$apksigner" ]
+          shopt -s nullglob
+          apks=(androidApp/build/outputs/apk/release/*.apk)
+          (( ${#apks[@]} > 0 ))
+          for apk in "${apks[@]}"; do
+            "$apksigner" verify --verbose "$apk"
+          done
       - if: steps.npx-cache.outputs.cache-hit != 'true' && env.SAVE_CACHE == 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:

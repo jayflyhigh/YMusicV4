@@ -18,8 +18,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,10 +46,20 @@ import io.ymusic.dynamicengine.yt.applyYtLocale
 import io.ymusic.dynamicengine.yt.ytLocaleOptions
 import io.ymusic.settings.AppSettings
 import io.ymusic.settings.BoolSetting
+import io.ymusic.settings.IntSetting
 import io.ymusic.settings.flow
 import io.ymusic.settings.put
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.dialog_cancel
+import io.ymusic.ui.resources.podcast_account
+import io.ymusic.ui.resources.podcast_forward_seconds
+import io.ymusic.ui.resources.podcast_listening_history
+import io.ymusic.ui.resources.podcast_listening_minutes
+import io.ymusic.ui.resources.podcast_listening_stats
+import io.ymusic.ui.resources.podcast_marked_finished
+import io.ymusic.ui.resources.podcast_rewind_seconds
+import io.ymusic.ui.resources.section_downloads
+import io.ymusic.ui.resources.section_profile
 import io.ymusic.ui.resources.settings_audio_focus
 import io.ymusic.ui.resources.settings_audio_focus_apps
 import io.ymusic.ui.resources.settings_audio_focus_calls
@@ -106,7 +118,14 @@ import projectcommon.error.runSuspendCatching
 import projectcommon.log.captureUnlessEnvironmental
 
 @Composable
-fun SettingsScreen(graph: AppGraph, signedIn: Boolean = false, onLogin: () -> Unit = {}) {
+fun SettingsScreen(
+    graph: AppGraph,
+    signedIn: Boolean = false,
+    onLogin: () -> Unit = {},
+    onAccount: () -> Unit = {},
+    onHistory: () -> Unit = {},
+    onDownloads: () -> Unit = {},
+) {
     val scope = rememberCoroutineScope()
     val uiLanguage by remember(graph) { graph.settings.flow(AppSettings.uiLanguage) }.collectAsStateWithLifecycle()
     val theme by remember(graph) { graph.settings.flow(AppSettings.theme) }.collectAsStateWithLifecycle()
@@ -142,6 +161,20 @@ fun SettingsScreen(graph: AppGraph, signedIn: Boolean = false, onLogin: () -> Un
     val scrollState = rememberScrollState()
     TrackScroll { scrollState.canScrollBackward }
     Column(Modifier.fillMaxSize().verticalScroll(scrollState).padding(bottom = DesignSpacing.SettingsSectionGap + LocalMiniPlayerInset.current)) {
+        SettingsSection(Res.string.section_profile) {
+            if (!graph.guest) {
+                TextButton(onClick = if (signedIn) onAccount else onLogin) {
+                    Text(stringResource(Res.string.podcast_account))
+                }
+            }
+            if (graph.playHistory != null) {
+                TextButton(onClick = onHistory) { Text(stringResource(Res.string.podcast_listening_history)) }
+            }
+            if (graph.downloads != null) {
+                TextButton(onClick = onDownloads) { Text(stringResource(Res.string.section_downloads)) }
+            }
+        }
+        ListeningStatistics(graph)
         SettingsSection(Res.string.settings_section_appearance) {
             ThemeRow(
                 current = theme,
@@ -180,6 +213,8 @@ fun SettingsScreen(graph: AppGraph, signedIn: Boolean = false, onLogin: () -> Un
             )
         }
         SettingsSection(Res.string.settings_section_playback) {
+            SkipIntervalRow(graph, AppSettings.podcastRewindSeconds, Res.string.podcast_rewind_seconds)
+            SkipIntervalRow(graph, AppSettings.podcastForwardSeconds, Res.string.podcast_forward_seconds)
             SoundRow(graph, speed = true)
             SoundRow(graph, speed = false)
             CaptionStyleRow(graph)
@@ -225,6 +260,58 @@ fun SettingsScreen(graph: AppGraph, signedIn: Boolean = false, onLogin: () -> Un
         }
         SettingsSection(Res.string.settings_debug) {
             ToggleRow(graph, AppSettings.showFps, Res.string.settings_show_fps, Res.string.settings_show_fps_hint)
+        }
+    }
+}
+
+@Composable
+private fun ListeningStatistics(graph: AppGraph) {
+    val history = graph.playHistory ?: return
+    val library = graph.localPodcasts
+    val finished by remember(library) { library.episodes(EpisodeMark.Finished) }.collectAsStateWithLifecycle()
+    var listening by remember(history) { mutableStateOf<Pair<Long, List<Pair<String, Long>>>?>(null) }
+    LaunchedEffect(history) {
+        runSuspendCatching { history.listeningTotals() }
+            .onSuccess { listening = it }
+            .onFailure { graph.logger?.captureUnlessEnvironmental(it, "listening statistics failed to load") }
+    }
+    val (total, shows) = listening ?: return
+    SettingsSection(Res.string.podcast_listening_stats) {
+        Column(Modifier.fillMaxWidth().padding(DesignSpacing.SettingsRowHorizontal)) {
+            Text(stringResource(Res.string.podcast_listening_minutes, total / 60_000))
+            Text(stringResource(Res.string.podcast_marked_finished, finished.size))
+            val longest = shows.firstOrNull()?.second?.coerceAtLeast(1L) ?: 1L
+            shows.forEach { (name, ms) ->
+                Text(name, Modifier.padding(top = 12.dp, bottom = 4.dp))
+                LinearProgressIndicator(progress = { ms.toFloat() / longest }, modifier = Modifier.fillMaxWidth())
+            }
+        }
+    }
+}
+
+@Composable
+private fun SkipIntervalRow(graph: AppGraph, setting: IntSetting, label: StringResource) {
+    val scope = rememberCoroutineScope()
+    val seconds by remember(graph, setting) { graph.settings.flow(setting) }.collectAsStateWithLifecycle()
+    var open by remember { mutableStateOf(false) }
+    Box {
+        Text(
+            stringResource(label, seconds),
+            Modifier.fillMaxWidth()
+                .clickable { open = true }
+                .padding(horizontal = DesignSpacing.SettingsRowHorizontal, vertical = DesignSpacing.SettingsRowVertical),
+            style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.Ink),
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            listOf(5, 10, 15, 20, 30, 45, 60).forEach { interval ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(label, interval)) },
+                    onClick = {
+                        open = false
+                        scope.launch { graph.settings.put(setting, interval) }
+                    },
+                )
+            }
         }
     }
 }

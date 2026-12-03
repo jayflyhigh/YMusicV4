@@ -1,6 +1,7 @@
 package io.ymusic.ui.playhistory
 
 import io.ymusic.player.PlayableItem
+import io.ymusic.player.PlaybackState
 import io.ymusic.player.Player
 import io.ymusic.player.QueueState
 import io.ymusic.player.isPlaying
@@ -28,7 +29,12 @@ class PlayAgainRecorder(
     private val log: Logger?,
     private val isTemporary: (PlayableItem) -> Boolean = { false },
 ) {
-    private class Snapshot(val queue: QueueState, val session: PlayAgainSession, val playing: Boolean)
+    private class Snapshot(
+        val queue: QueueState,
+        val session: PlayAgainSession,
+        val playing: Boolean,
+        val hasEpisodePosition: Boolean,
+    )
 
     private var savedQueueId: String? = null
     private var savedItems: List<PlayableItem>? = null
@@ -62,6 +68,8 @@ class PlayAgainRecorder(
                             sourceToken = queue.more?.resumeToken,
                         ),
                         isPlaying(status, queue),
+                        hasEpisodePosition = !live && item is PlayableItem.YtMedia &&
+                            status.state is PlaybackState.Prepared && progress.positionMs > 0L,
                     )
                 }.collect { next ->
                     val prev = current
@@ -72,7 +80,10 @@ class PlayAgainRecorder(
                             if (next != null) write(next.atItemStart())
                         }
                         next == null || prev == null -> Unit
-                        next.queue.currentItem != prev.queue.currentItem -> write(next.atItemStart())
+                        next.queue.currentItem.mediaIdentity() != prev.queue.currentItem.mediaIdentity() -> {
+                            if (prev.hasEpisodePosition) writeEpisodePosition(prev)
+                            write(next.atItemStart())
+                        }
                         next.queue.items != prev.queue.items || next.queue.currentIndex != prev.queue.currentIndex ->
                             write(next)
                         prev.playing && !next.playing -> write(next)
@@ -85,6 +96,12 @@ class PlayAgainRecorder(
         }
     }
 
+    private fun PlayableItem?.mediaIdentity(): String? = when (this) {
+        is PlayableItem.YtMedia -> videoId
+        is PlayableItem.LocalMedia -> uri
+        null -> null
+    }
+
     private fun QueueState.persistable(): QueueState? {
         if (currentIndex < 0 || items.none(isTemporary)) return this
         val kept = items.filterNot(isTemporary)
@@ -95,7 +112,10 @@ class PlayAgainRecorder(
 
     /** A track change: the progress flow may still carry the previous item's play-head. */
     private fun Snapshot.atItemStart() =
-        Snapshot(queue, session.copy(positionMs = 0L, durationMs = queue.currentItem?.durationMs ?: 0L), playing)
+        Snapshot(
+            queue, session.copy(positionMs = 0L, durationMs = queue.currentItem?.durationMs ?: 0L),
+            playing, hasEpisodePosition = false,
+        )
 
     private suspend fun write(snapshot: Snapshot) {
         val session = snapshot.session
@@ -107,6 +127,7 @@ class PlayAgainRecorder(
             return
         }
         try {
+            if (snapshot.hasEpisodePosition) writeEpisodePosition(snapshot)
             val itemsSaved = session.queueId == savedQueueId && snapshot.queue.items == savedItems
             if (!itemsSaved || !store.saveProgress(session)) {
                 store.save(session, snapshot.queue.items)
@@ -120,6 +141,18 @@ class PlayAgainRecorder(
         } catch (e: Exception) {
             // A missed save only loses this play-head; the next trigger writes the session again.
             log?.log(Logger.Level.WARN, "play-again save failed", e)
+        }
+    }
+
+    private suspend fun writeEpisodePosition(snapshot: Snapshot) {
+        val episodeId = snapshot.queue.currentItem?.videoId ?: return
+        val session = snapshot.session
+        try {
+            store.saveEpisodePosition(episodeId, session.positionMs, session.durationMs)
+        } catch (c: CancellationException) {
+            throw c
+        } catch (e: Exception) {
+            log?.log(Logger.Level.WARN, "episode position save failed", e)
         }
     }
 
