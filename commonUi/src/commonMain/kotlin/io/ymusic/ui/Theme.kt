@@ -70,7 +70,7 @@ data class DesignPalette(
 }
 
 /** The accent when the user has not picked one. */
-val DefaultAccent = Color(0xFFE8732A)
+val DefaultAccent = Color(0xFFB54436)
 
 val LightDesignColors = DesignPalette(
     isDark = false,
@@ -94,9 +94,9 @@ val LightDesignColors = DesignPalette(
     OutlineSoft = Color(0xFFD8D8D8),
     Divider = Color(0xFFE6E6E6),
     DividerMini = Color(0xFFE2E2E2),
-    Surface = Color.White,
-    SurfaceDim = Color(0xFFFAFAFA),
-    SurfaceElevated = Color(0xFFF5F5F5),
+    Surface = Color(0xFFFFF8F5),
+    SurfaceDim = Color(0xFFF7EDE9),
+    SurfaceElevated = Color(0xFFFFF0EB),
     SettingsCard = Color(0xFFF2F2F2),
     FieldPill = Color(0xFFF1F1F1),
     BrandGreen = Color(0xFF1DB954),
@@ -129,9 +129,9 @@ val DarkDesignColors = DesignPalette(
     OutlineSoft = Color(0xFF525252),
     Divider = Color(0xFF2A2A2A),
     DividerMini = Color(0xFF2D2D2D),
-    Surface = Color(0xFF272727),
-    SurfaceDim = Color(0xFF313131),
-    SurfaceElevated = Color(0xFF292929),
+    Surface = Color(0xFF171418),
+    SurfaceDim = Color(0xFF252128),
+    SurfaceElevated = Color(0xFF211D24),
     SettingsCard = Color(0xFF333333),
     FieldPill = Color(0xFF3F3F3F),
     BrandGreen = Color(0xFF1DB954),

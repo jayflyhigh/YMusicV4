@@ -2,6 +2,11 @@ package io.ymusic.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -321,7 +326,7 @@ fun MiniPlayer(
                 .clickable(onClick = onExpand),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            MiniArtTile(coordinator, item, surface, onExpand, Modifier.height(tileH).aspectRatio(16f / 9f), coverOnly = true)
+            MiniArtTile(coordinator, item, surface, onExpand, Modifier.height(tileH).aspectRatio(1f).clip(RoundedCornerShape(12.dp)), coverOnly = true)
             Column(
                 Modifier.weight(1f)
                     .background(DesignColors.SurfaceDim)
@@ -361,10 +366,10 @@ fun MiniPlayer(
                         )
                     }
                     IconButton(
-                        onClick = { coordinator.player.skipNext() },
-                        modifier = Modifier.a11yActionLabel(stringResource(Res.string.cd_next)),
+                        onClick = { coordinator.player.fastForward(30_000L) },
+                        modifier = Modifier.a11yActionLabel("Forward 30 seconds"),
                     ) {
-                        Icon(Icons.Default.SkipNext, null, tint = DesignColors.InkMuted)
+                        Icon(Icons.Default.FastForward, null, tint = DesignColors.InkMuted)
                     }
                 }
             }
@@ -744,12 +749,35 @@ private fun PortraitNowPlaying(
             .then(if (desktopLayoutHole) Modifier.background(Color.Transparent) else Modifier),
     ) {
         PlayerTopBar(coordinator, onClose)
+        val podcastConfig by player.config.collectAsStateWithLifecycle()
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            FilterChip(
+                selected = podcastConfig.audioOnly,
+                onClick = { player.setAudioOnly(true) },
+                label = { Text("Audio") },
+                leadingIcon = { Icon(Icons.Default.Headphones, null, Modifier.size(18.dp)) },
+                modifier = Modifier.weight(1f),
+            )
+            FilterChip(
+                selected = !podcastConfig.audioOnly,
+                onClick = { player.setAudioOnly(false) },
+                label = { Text("Video") },
+                leadingIcon = { Icon(Icons.Default.Videocam, null, Modifier.size(18.dp)) },
+                modifier = Modifier.weight(1f),
+            )
+        }
+        val artworkCorner by animateDpAsState(if (podcastConfig.audioOnly) 28.dp else 8.dp, spring())
 
         // Video surface — the shell's shared container; each engine shows/hides its own picture.
         // Black: HW overlay letterbox is transparent, so this fill is the bars.
         Box(
             Modifier.fillMaxWidth()
-                .then(if (videoHeight != null) Modifier.height(videoHeight) else Modifier.aspectRatio(16f / 9f))
+                .padding(horizontal = if (podcastConfig.audioOnly) 24.dp else 0.dp)
+                .clip(RoundedCornerShape(artworkCorner))
+                .then(if (videoHeight != null) Modifier.height(videoHeight) else Modifier.aspectRatio(if (podcastConfig.audioOnly) 1.25f else 16f / 9f))
                 .then(if (desktopLayoutHole) Modifier else Modifier.background(Color.Black)),
         ) {
             PlayerSurfaceHole(
@@ -2253,6 +2281,7 @@ private fun TransportButtons(
     val iconSize = (24.dp * scale).evenPx()
     val hitSize = (40.dp * scale).evenPx()
     val circle = playSize.evenPx()
+    val playCorner by animateDpAsState(if (playing) circle / 3 else circle / 2, spring())
     Row(
         // SpaceEvenly inside a capped width: the gaps grow with the window (≈ the mockup's 26dp
         // at phone width) up to the cap, instead of a fixed cluster.
@@ -2265,11 +2294,11 @@ private fun TransportButtons(
     ) {
         ActionIcon(
             Icons.Default.FastRewind,
-            stringResource(Res.string.cd_rewind10),
+            "Rewind 15 seconds",
             iconSize = iconSize,
             hitSize = hitSize,
             tint = iconTint,
-            onClick = { player.seekTo((player.progress.value.positionMs - 10_000).coerceAtLeast(0)) },
+            onClick = { player.seekTo((player.progress.value.positionMs - 15_000).coerceAtLeast(0)) },
         )
         ActionIcon(
             Icons.Default.SkipPrevious,
@@ -2280,7 +2309,7 @@ private fun TransportButtons(
             onClick = { player.skipPrev() },
         )
         Box(
-            Modifier.size(circle).clip(CircleShape).background(playBackground)
+            Modifier.size(circle).clip(RoundedCornerShape(playCorner)).background(playBackground)
                 .then(LocalOverlayEntryFocus.current?.let { Modifier.focusRequester(it) } ?: Modifier)
                 .clickable(role = Role.Button) { player.togglePlay() }
                 .a11yActionLabel(stringResource(if (playing) Res.string.cd_pause else Res.string.cd_play)),
@@ -2303,11 +2332,11 @@ private fun TransportButtons(
         )
         ActionIcon(
             Icons.Default.FastForward,
-            stringResource(Res.string.cd_forward10),
+            "Forward 30 seconds",
             iconSize = iconSize,
             hitSize = hitSize,
             tint = iconTint,
-            onClick = { player.seekTo(player.progress.value.positionMs + 10_000) },
+            onClick = { player.seekTo(player.progress.value.positionMs + 30_000) },
         )
     }
 }

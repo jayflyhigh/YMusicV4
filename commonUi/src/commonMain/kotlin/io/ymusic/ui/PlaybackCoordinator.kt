@@ -170,8 +170,7 @@ class PlaybackCoordinator(
         startOnce(queueRequest(QueueOrigin.Radio, items, 0, "radio:${video.id}")) {
             player.setQueue(
                 items,
-                source = NextQueueSource.radio(graph.engines, video.id, log?.fork("queue-source")),
-                origin = QueueOrigin.Radio,
+                origin = QueueOrigin.Single,
             )
         }
     }

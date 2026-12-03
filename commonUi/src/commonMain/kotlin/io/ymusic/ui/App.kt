@@ -46,6 +46,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
@@ -388,7 +390,7 @@ private fun AppRoot(
         var discoverTab by rememberSaveable {
             val saved = graph.settings.flow(AppSettings.lastDiscoverTab).value
             // Trending music on a fresh install — Home stays empty until YouTube has watch history.
-            mutableStateOf(discoverTabs.firstOrNull { it.key == saved } ?: DiscoverTab.Music)
+            mutableStateOf(discoverTabs.firstOrNull { it.key == saved } ?: DiscoverTab.Home)
         }
         LaunchedEffect(discoverTab) { graph.settings.put(AppSettings.lastDiscoverTab, discoverTab.key) }
         // Live swipe progress (−1..1) so the Discover underline tracks the drag, not just the commit.
@@ -1316,26 +1318,38 @@ private fun AppRoot(
                                         if (!railWindow) mini(Modifier.fillMaxWidth())
                                     }
                                 } else {
-                                    val miniVisible = !railWindow && coordinator.player.queue.collectAsStateWithLifecycle().value.currentItem != null
-                                    val miniInset = if (miniVisible) with(LocalDensity.current) { miniHeightPx.toDp() } else 0.dp
-                                    // A screen reader takes a row painted over by the bar as visible, focusing it without
-                                    // scrolling and skipping its ⋮; with one on, the content ends above the bar instead.
-                                    val contentEndsAboveMini = rememberTouchExplorationEnabled()
-                                    Box(Modifier.fillMaxSize()) {
-                                        Column(
-                                            Modifier.fillMaxSize().padding(padding)
-                                                .padding(bottom = if (contentEndsAboveMini) miniInset else 0.dp),
-                                        ) {
+                                    Column(Modifier.fillMaxSize().padding(padding)) {
+                                        Box(Modifier.weight(1f).fillMaxWidth()) {
                                             CompositionLocalProvider(
-                                                LocalMiniPlayerInset provides if (contentEndsAboveMini) 0.dp else miniInset,
+                                                LocalMiniPlayerInset provides 0.dp,
                                                 LocalNestedBack provides nestedBack,
                                             ) { screens() }
                                         }
-                                        if (!railWindow) mini(
-                                            Modifier.align(Alignment.BottomCenter)
-                                                .fillMaxWidth()
-                                                .navigationBarsPadding(),
-                                        )
+                                        if (!railWindow) mini(Modifier.fillMaxWidth())
+                                        if (!railWindow && layers.isEmpty()) {
+                                            NavigationBar(
+                                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                                windowInsets = WindowInsets(0),
+                                            ) {
+                                                val destinations = listOf(
+                                                    Triple("Podcasts", Icons.Outlined.LibraryMusic, AppSection.Library),
+                                                    Triple("Episodes", Icons.Outlined.History, AppSection.PlayAgain),
+                                                    Triple("Discover", Icons.Outlined.OndemandVideo, AppSection.Discover),
+                                                    Triple("Profile", Icons.Outlined.Person, AppSection.Settings),
+                                                )
+                                                destinations.forEach { (label, icon, target) ->
+                                                    NavigationBarItem(
+                                                        selected = section == target,
+                                                        onClick = {
+                                                            if (target == AppSection.Discover && discoverTab !in discoverTabs) discoverTab = DiscoverTab.Home
+                                                            selectSection(target)
+                                                        },
+                                                        icon = { Icon(icon, contentDescription = null) },
+                                                        label = { Text(label) },
+                                                    )
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -1439,7 +1453,7 @@ enum class DiscoverTab(val key: String, val label: StringResource, val icon: Ima
 
 /** A guest has no account and keeps no YouTube play history: no Account, no Top tracks. */
 internal fun discoverTabsFor(graph: AppGraph): List<DiscoverTab> =
-    DiscoverTab.entries.filter { !graph.guest || (it != DiscoverTab.Account && it != DiscoverTab.TopTracks) }
+    DiscoverTab.entries.filter { it != DiscoverTab.Music && it != DiscoverTab.TopTracks && (!graph.guest || it != DiscoverTab.Account) }
 
 /** Icon tabs with the 2dp underline indicator spanning the tab; [inline] is the app-bar form (capped-width
  *  icon tabs), otherwise the tabs split the row's width evenly. A single

@@ -96,7 +96,7 @@ internal class PlayerImpl(
     override val skipSegments: StateFlow<List<SkipSegment>> = _skipSegments.asStateFlow()
     private var skipSegmentData: SkipSegmentData? = null
 
-    private val _config = MutableStateFlow(PlaybackConfig())
+    private val _config = MutableStateFlow(PlaybackConfig(audioOnly = true))
     override val config: StateFlow<PlaybackConfig> = _config.asStateFlow()
     private var currentConfig: PlaybackConfig
         get() = _config.value
@@ -157,6 +157,7 @@ internal class PlayerImpl(
         lastChange = QueueChange.Load
         attachSource(source.takeIf { items.isNotEmpty() })
         controller.setQueue(items, playIndex, queueId ?: Uuid.random().toString())
+        lastLoadedPodcast = null
         setPlayWhenReadyIntent(playWhenReady)
         if (items.isEmpty()) {
             publishQueue()
@@ -661,8 +662,14 @@ internal class PlayerImpl(
         prepareNextArmed = true
     }
 
+    private var lastLoadedPodcast: PlayableItem? = null
+
     private fun loadCurrent(startPositionMs: Long) {
         val item = controller.state.currentItem ?: return
+        if (item is PlayableItem.YtMedia && item != lastLoadedPodcast) {
+            currentConfig = currentConfig.copy(audioOnly = true)
+        }
+        lastLoadedPodcast = item
         loadGeneration++
         val gen = loadGeneration
         engines.unavailable?.let { error ->

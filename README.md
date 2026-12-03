@@ -1,3 +1,21 @@
+# PodcastPipe
+
+An Android-first, audio-first podcast client powered by YouTube, built on the YMusic V4 Kotlin and Compose codebase.
+
+## Development status
+
+This branch introduces podcast branding, bottom navigation over the existing library, history, discovery and settings screens, and audio-first playback with an audio/video control. The full followed-show library, episode management, listening statistics and expressive motion redesign remain in development. Device playback and APK builds require verification.
+
+## Build
+
+Use the Android GitHub Actions workflow or `./gradlew :androidApp:assembleDebug` with the Android SDK, NDK, Node.js and required FFmpeg packs.
+
+## Attribution and license
+
+PodcastPipe is derived from YMusic V4. Original author credits, copyright and license notices are retained. See [LICENSE](LICENSE).
+
+<details><summary>Original project documentation and credits</summary>
+
 <p align="center">
   <img src="desktopApp/ymusic.png" alt="YMusic logo" width="112" height="112">
 </p>
@@ -134,3 +152,5 @@ Nothing under `kmpCommon/` or `kmpHttp/` may depend on a GPL module.
 
 By contributing, you agree that your contribution is licensed under the same license as the
 directory it modifies.
+
+</details>
