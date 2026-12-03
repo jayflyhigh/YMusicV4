@@ -105,7 +105,7 @@ tasks.register("syncEngineJs") {
         ":engine-js:closureJs",
         ":engine-js:closurePlayerJs",
         ":androidApp:copyEngineJs",
-        ":desktopApp:stageEngineJs",
+
         ":dynamic-engine:generateEngineJsBundleKt",
         ":dynamic-engine:generateEnginePlayerJsBundleKt",
     )

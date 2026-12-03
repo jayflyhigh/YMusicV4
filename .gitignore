@@ -83,3 +83,7 @@ gradle/gradle-daemon-jvm.properties
 *.cer
 *.mobileprovision
 spikes/ios-mse-lab
+
+# Generated Android packages
+*.apk
+*.aab
